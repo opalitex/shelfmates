@@ -3,8 +3,8 @@
    Fill them in (Supabase dashboard, Project Settings, API) and saved shelves are shared with every visitor.
    The publishable key is meant to be public. Never put the service_role key or the database password here. */
 window.SHELF_CONFIG = {
-  supabaseUrl: "",
-  supabaseKey: "",
+  supabaseUrl: "https://omzdejterygghiarslwo.supabase.co",
+  supabaseKey: "G8Nw/u9v!A89UB,",
   /* the host's own line on each of their books, by book id: { frankl: "The one I give to friends." } */
   hostNotes: {}
 };
