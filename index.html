@@ -32,7 +32,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:radial-gradient(110% 60% at 50% 0%,var(--bg2),var(--bg) 70%) no-repeat fixed,var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.6;overflow-x:hidden;padding:0}
-.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:clamp(1180px,calc(66vw/var(--u)),1600px);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
@@ -47,11 +47,11 @@ button{cursor:pointer}
 .bar nav{display:flex;gap:2px}
 .bar nav button[aria-current="true"]{color:var(--fg);background:var(--glass);box-shadow:0 0 0 1px var(--line)}
 .scene{position:fixed;inset:0;overflow:hidden}
-/* a scene is laid out for a laptop-sized window and enlarged as one piece to fill a larger one */
+/* in a larger window the type grows a little (--u) and the books, sized on their own, take up the room */
 .sc-in{width:calc(100%/var(--u));min-height:calc(100vh/var(--u));min-height:calc(100svh/var(--u));margin-left:auto;margin-right:auto;scale:var(--u);transform-origin:50% 0;display:flex;flex-direction:column;justify-content:center;padding-top:66px;padding-bottom:60px}
 /* Readers opens like the other two, its heading and one shelf in the middle of the screen; the cards begin at the foot of it and carry on below */
 #shelves .sc-in{justify-content:flex-start;padding-top:0}
-.lead{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh/var(--u) - 108px);min-height:calc(100svh/var(--u) - 108px);padding-top:66px;padding-bottom:20px}
+.lead{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh/var(--u));min-height:calc(100svh/var(--u));padding-top:66px;padding-bottom:44px}
 #shelves h2{max-width:none}
 .hero{text-align:center;padding:0 20px}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,min(calc(5.4vw/var(--u)),calc(7.6vh/var(--u))),66px);line-height:1.02;letter-spacing:-.01em;margin:0;text-wrap:balance}
@@ -155,10 +155,10 @@ button{cursor:pointer}
 .detail.closing .side,.detail.closing .d-close,.detail.closing .backrow,.detail.closing .hint,.detail.closing .acts,.detail.closing .ground{animation:fadeout .2s both}
 .bk.gone,.bk.gone *{visibility:hidden!important}
 @keyframes fade{from{opacity:0}}
-.d-in{width:calc(100%/var(--u));min-height:calc(100%/var(--u));scale:var(--u);transform-origin:50% 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,calc(4vw/var(--u)),56px);align-items:center;max-width:1180px;margin:0 auto;
+.d-in{width:calc(100%/var(--u));min-height:calc(100%/var(--u));scale:var(--u);transform-origin:50% 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,calc(4vw/var(--u)),56px);align-items:center;max-width:clamp(1180px,calc(66vw/var(--u)),1600px);margin:0 auto;
   padding:max(64px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(32px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
 .d-close{position:fixed;top:max(16px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:5;border:1px solid var(--line);background:var(--glass2);border-radius:999px;padding:calc(6px*var(--u)) calc(14px*var(--u));font-size:calc(13px*var(--u))}
-.viewer{position:relative;height:min(640px,calc(74vh/var(--u)));min-height:430px;display:grid;place-items:center;perspective:1800px;touch-action:none;user-select:none;-webkit-user-select:none}
+.viewer{position:relative;height:min(900px,calc(74vh/var(--u)));min-height:430px;display:grid;place-items:center;perspective:1800px;touch-action:none;user-select:none;-webkit-user-select:none}
 /* Listen sits above the book, clear of its cover; its word is typed out */
 .acts{position:absolute;left:50%;top:max(20px,calc(50% - var(--H,450px)/2 - 54px));z-index:3;display:flex;gap:10px;transform:translate(-50%,-50%)}
 .acts button{display:inline-flex;align-items:center;height:34px;padding:0 14px;white-space:nowrap;border:1px solid var(--line);background:var(--glass2);color:var(--fg);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
@@ -256,10 +256,12 @@ button{cursor:pointer}
 
 
 /* ───────── make a shelf ───────── */
-.scene h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,calc(4.8vw/var(--u)),58px);line-height:1.03;letter-spacing:-.01em;margin:0;text-wrap:balance;max-width:17ch}
+.scene h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,calc(4.4vw/var(--u)),52px);line-height:1.03;letter-spacing:-.01em;margin:0;text-wrap:balance;max-width:17ch}
 .scene .sub{color:var(--muted);margin:10px 0 22px;max-width:56ch}
 #shelves .sub{margin-bottom:16px}
-.maker{border-radius:24px;padding:clamp(18px,calc(3vw/var(--u)),34px);display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(18px,calc(3vw/var(--u)),44px);min-height:clamp(340px,calc(100vh/var(--u) - 310px),640px);min-height:clamp(340px,calc(100svh/var(--u) - 310px),640px)}
+.maker{border-radius:24px;padding:clamp(18px,calc(3vw/var(--u)),34px);display:grid;grid-template-columns:minmax(0,clamp(340px,27%,400px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(18px,calc(3vw/var(--u)),44px);height:clamp(580px,calc(100vh/var(--u) - 310px),760px);height:clamp(580px,calc(100svh/var(--u) - 310px),760px)}
+#form.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+#form{min-height:0;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin-right:-10px;padding-right:10px}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .field label{font-size:12px;color:var(--muted)}
 .in{width:100%;min-width:0;border:1px solid var(--line);background:var(--glass2);border-radius:12px;padding:10px 13px}
@@ -277,7 +279,7 @@ button{cursor:pointer}
 .note{font-size:12.5px;color:var(--muted);margin-top:10px}
 .note a{color:inherit}
 .linkbtn{border:0;background:none;padding:0;color:var(--fg);text-decoration:underline;text-underline-offset:3px;font-size:inherit}
-.bench{min-width:0;display:flex;flex-direction:column}
+.bench{min-width:0;min-height:0;display:flex;flex-direction:column}
 .bench .rail{--rt:66px;--rb:90px;flex:1;display:flex;flex-direction:column;justify-content:flex-end}
 .bench .rail:has(#draftEmpty:not([hidden])){justify-content:center}
 .empty{color:var(--muted);text-align:center;padding:70px 10px;font-size:14px}
@@ -302,7 +304,7 @@ button{cursor:pointer}
 .feat .cap-title{font-size:20px}
 .sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 .pick{position:relative;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pick img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+.pick img{width:84px;height:60px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;flex:none}
 .pickbtn{flex:1;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:10px 13px;color:var(--muted);cursor:pointer;background:var(--glass2)}
 .pick.has .pickbtn{flex:none;border-style:solid;padding:5px 12px;font-size:12.5px;border-radius:999px;color:var(--fg)}
 .pickbtn:hover{color:var(--fg);border-color:var(--fg)}
@@ -332,7 +334,7 @@ button{cursor:pointer}
 .xclose svg{width:11px;height:11px}
 .xclose:hover{color:#f5f6f7}
 .xgo:focus-visible,.xclose:focus-visible{outline:2px solid #9cc3e6;outline-offset:3px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:6px}
 .card{text-align:left;border:1px solid var(--line);background:var(--glass);border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:11px;min-width:0;
   transition:transform .25s var(--ease),border-color .2s,box-shadow .25s}
 .card:hover{transform:translateY(-3px);box-shadow:0 18px 30px -22px var(--shadow)}
@@ -349,8 +351,11 @@ button{cursor:pointer}
 @media (max-width:820px){
   .d-in{grid-template-columns:1fr;align-items:start}
   .viewer{height:min(480px,58vh);min-height:380px}
-  .maker{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .maker{grid-template-columns:1fr;grid-template-rows:none;height:auto}
+  #form{overflow:visible;margin-right:0;padding-right:0;-webkit-mask-image:none!important;mask-image:none!important}
 }
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
 <script src="config.js"></script>
@@ -602,7 +607,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* On a large window the page is enlarged as a whole, so it fills the screen the way it does on a laptop. U is that factor.
    The layout itself sees a window of VW by VH; anything measured on screen is U times what the layout says. */
 let U=1;
-const fitU=()=>{U=Math.round(Math.max(1,Math.min(3,innerWidth/1440,innerHeight/860))*100)/100;document.documentElement.style.setProperty("--u",U)};
+const fitU=()=>{const r=Math.max(1,Math.min(innerWidth/1440,innerHeight/860));U=Math.round(Math.min(2,1+(r-1)*.45)*100)/100;document.documentElement.style.setProperty("--u",U)};
 fitU();addEventListener("resize",fitU);
 const VW=()=>innerWidth/U,VH=()=>innerHeight/U;
 /* books whose introduction was recorded ahead of time, in one voice for every visitor. Beside each recording is how loud the
@@ -923,7 +928,7 @@ function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""
 /* ───────── main shelf ───────── */
 /* as large as the window lets the whole row stand: its height, and its width when every book is in a row */
 const ROW1=BOOKS.reduce((a,b)=>a+b.th,0)+30*(new Set(BOOKS.map(b=>b.cat)).size-1)+360;
-const kMain=()=>{const W=VW(),w=W<560?.7:W<900?.86:Math.max(.86,Math.min(1.25,(W-56)/ROW1));return Math.round(Math.max(.6,Math.min(w,(VH()-484)/340))*50)/50};
+const kMain=()=>{const W=VW(),w=W<560?.7:W<900?.86:Math.max(.86,Math.min(1.6,(W-56)/ROW1));return Math.round(Math.max(.6,Math.min(w,(VH()-484)/340))*50)/50};
 const LEAN=reduce?0:16;
 const hintMain=()=>"";
 let mainK=kMain();
@@ -952,8 +957,8 @@ function openDetail(b,src){
   if(CL)endClose();
   cur=b;srcEl=src instanceof Element?src:null;const d=$("#detail");
   for(const [k,v] of [["--c",b.bg],["--ink",b.ink],["--ink2",b.ink2||b.ink]])d.style.setProperty(k,v);
-  const big=$("#big");const vh=Math.min(VH(),900);
-  const H=Math.round(Math.min(VW()<820?330:450,vh*.5)),W=Math.round(H*(b.ar||.66)),D=Math.round(Math.max(24,Math.min(58,b.th*1.2)));
+  const big=$("#big");const vh=Math.min(VH(),1300);
+  const H=Math.round(Math.min(VW()<820?330:620,vh*.5)),W=Math.round(H*(b.ar||.66)),D=Math.round(Math.max(24,Math.min(58,b.th*1.2)));
   BK.w=W;BK.h=H;BK.d=D;for(const [k,v] of [["--W",W],["--H",H],["--D",D],["--fs",Math.max(11,Math.min(19,D*.42))]])$("#viewer").style.setProperty(k,v+"px");
   big.textContent="";
   const fr=el("div","g front");paintCover(fr,b,W);
@@ -1328,7 +1333,7 @@ function ripple(t){
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let draft=load("spine.draft2",[]),sel=-1;if(!Array.isArray(draft))draft=[];
-const kDraft=()=>Math.round(Math.max(.72,Math.min(.95,(VH()-575)/340))*50)/50;
+const kDraft=()=>Math.round(Math.max(.72,Math.min(1.25,(Math.max(580,Math.min(VH()-310,760))-336)/340))*50)/50;
 const draftStage=Stage($("#draftStage"),{k:kDraft(),mode:"edit",onDetail:openDetail,onSelect:i=>{sel=i;renderTools()},
   onMove:(a,b,keep)=>{const [x]=draft.splice(a,1);draft.splice(b,0,x);sel=keep?b:-1;renderDraft();if(keep)draftStage.kids[b]?.focus()}});
 function renderDraft(animate=false){
@@ -1399,11 +1404,15 @@ $("#f-photo").addEventListener("change",async e=>{const f=e.target.files[0];e.ta
 $("#pickRm").onclick=()=>{photo.blob=null;photo.data="";if(photo.id){photo.old=photo.id;photo.id=""}photo.touched=true;paintPick()};
 $("#pickImg").addEventListener("error",()=>{$("#pickImg").hidden=true});
 let searching=false;
+const formMore=()=>{const f=$("#form");f.classList.toggle("more",f.scrollHeight-f.scrollTop-f.clientHeight>6)};
+const showResults=()=>{const f=$("#form"),q=$("#f-q").closest(".field");if(f.scrollHeight>f.clientHeight+6)f.scrollTo({top:q.offsetTop-f.offsetTop,behavior:reduce?"auto":"smooth"});formMore()};
+$("#form").addEventListener("scroll",formMore,{passive:true});addEventListener("resize",formMore);
+if(window.MutationObserver)new MutationObserver(formMore).observe($("#form"),{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
 async function runSearch(){
   const q=$("#f-q").value.trim();const out=$("#results");if(!q||searching)return;
   out.textContent="";
   const local=BOOKS.filter(b=>matches(q,b)).map(b=>({t:b.t,a:b.a,c:b.bg,cat:b.cat}));
-  if(!sample&&!finder){local.forEach(r=>out.append(resultRow(r)));searchNote(q);if(!local.length)out.append(el("div","note","Search isn't available in this view. Add the title as typed instead."));return}
+  if(!sample&&!finder){local.forEach(r=>out.append(resultRow(r)));searchNote(q);if(!local.length)out.append(el("div","note","Search isn't available in this view. Add the title as typed instead."));showResults();return}
   searching=true;$("#f-search").disabled=true;out.append(el("div","note","Searching…"));
   try{
     const data=finder?await finder.find(q):await sample.json("You are a book catalogue lookup. Query: "+JSON.stringify(q)+"\nReply with only a JSON array, no prose, of up to 5 real published books that best match the query, best match first. The query is free text: it may be a title, an author, or both in either order (author first or title first), with or without punctuation, partial, misspelled, or in another language or script than the book. Work out which words are the title and which are the author and find that book; if the query is only an author, list their best-known books; if it is a topic, list well-known books on it. Never put the author's name inside the title field. Keep each title in the language it was published in. Each item is an object: {\"title\": string, \"author\": string, \"year\": number or null, \"color\": \"#rrggbb\" (your best guess at the dominant colour of its best-known cover), \"ink\": \"#rrggbb\" (the title colour on that cover), \"about\": string (one sentence of at most 22 words, in English, in your own words), \"area\": string (exactly one of: "+AREAS.join(" | ")+")}. If nothing real matches, reply [].",{modelTier:"quick"});
@@ -1417,7 +1426,7 @@ async function runSearch(){
     if(e?.code==="not_granted")sample=null;
     out.append(el("div","note",e?.code==="rate_limited"?"Search is busy. Try again in a moment.":"Search didn't work this time."));
   }
-  searchNote(q);searching=false;$("#f-search").disabled=false;
+  searchNote(q);searching=false;$("#f-search").disabled=false;showResults();
 }
 $("#f-search").onclick=runSearch;
 $("#f-q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runSearch()}});
@@ -1490,11 +1499,11 @@ function renderPeople(){
     const src=photoSrc(s);
     if(src){const ph=el("div","cphoto"),im=el("img");im.alt="";im.loading="lazy";im.src=src;im.onerror=()=>{if(r)h.append(r);ph.remove();h.after(mini)};ph.append(im);if(r)ph.append(r);c.append(ph,h,meta,sh)}
     else c.append(h,mini,meta,sh);
-    c.onclick=()=>{picked=true;if(featured!==s.id){featured=s.id;Sound.shelve(s.books.length);renderPeople()}go(2)};
+    c.dataset.id=s.id;c.onclick=()=>{picked=true;if(featured!==s.id){featured=s.id;Sound.shelve(s.books.length);host.querySelectorAll(".card").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.id===s.id)));renderFeat(s,B);measure()}go(2)};
     host.append(c)});
   measure();
 }
-const kFeat=()=>Math.round(Math.max(.6,Math.min(.9,(VH()-570)/340))*50)/50;let featK=kFeat();
+const kFeat=()=>Math.round(Math.max(.6,Math.min(1.3,(VH()-600)/340))*50)/50;let featK=kFeat();
 addEventListener("resize",()=>{const k=kFeat();if(k!==featK){featK=k;featSig="";renderPeople()}});
 function renderFeat(s,B){
   const host=$("#feat");if(!s){host.textContent="";featSig="";return}
@@ -1550,8 +1559,10 @@ function paintScenes(){
     if(o>best){best=o;at=i}});
   document.querySelectorAll("#bar nav button").forEach((b,i)=>b.setAttribute("aria-current",String(i===at)));
 }
+const cardStop=()=>Math.min(hold[2],Math.round(($("#cards").offsetTop-74)*U));
 function settle(){
   if(!$("#detail").hidden)return;const y=scrollY;
+  {const a=tops[2],L=cardStop();if(L>40&&y>a+2&&y<a+L-2){const f=(y-a)/L,t=Math.min(.12,60/L);scrollTo({top:dir>0?(f>t?a+L:a):(f<1-t?a:a+L),behavior:reduce?"auto":"smooth"});return}}
   for(let i=1;i<scenes.length;i++){const a=tops[i]-fadeLen,b=tops[i];
     /* one notch of a wheel is enough to carry on, however tall the window */
     if(y>a+2&&y<b-2){const f=(y-a)/fadeLen,t=Math.min(.12,60/fadeLen);scrollTo({top:dir>0?(f>t?b:a):(f<1-t?a:b),behavior:reduce?"auto":"smooth"});return}}
