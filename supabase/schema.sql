@@ -10,6 +10,10 @@ create table if not exists public.shelves (
 );
 alter table public.shelves enable row level security;
 
+-- Let the web page reach the table through the Data API. The row rules below still decide what each visitor may do.
+grant select on public.shelves to anon, authenticated;
+grant insert, update, delete on public.shelves to authenticated;
+
 -- Anyone may read every shelf. A reader may write only the row that carries their own id.
 drop policy if exists "shelves are public" on public.shelves;
 create policy "shelves are public" on public.shelves for select using (true);
