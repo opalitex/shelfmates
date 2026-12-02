@@ -44,11 +44,13 @@ create policy "readers remove their own photos" on storage.objects for delete to
 -- A note is signed by its writer's own shelf, so only a reader who has saved a shelf can leave one.
 create table if not exists public.hellos (
   id uuid primary key default gen_random_uuid(),
-  shelf_id uuid not null references public.shelves (id) on delete cascade,
+  shelf_id uuid references public.shelves (id) on delete cascade,
   author_id uuid not null default auth.uid() references public.shelves (id) on delete cascade,
   body text not null check (char_length(body) between 1 and 200),
   created_at timestamptz not null default now()
 );
+-- A note with no shelf_id is on the host's shelf, the one built into the page.
+alter table public.hellos alter column shelf_id drop not null;
 create index if not exists hellos_by_shelf on public.hellos (shelf_id, created_at desc);
 alter table public.hellos enable row level security;
 
@@ -56,13 +58,14 @@ grant select on public.hellos to anon, authenticated;
 grant insert, delete on public.hellos to authenticated;
 
 -- A reader writes under their own id, never on their own shelf, and at most 20 notes a day.
--- The writer of a note and the owner of the shelf it is on may each remove it.
+-- The writer of a note and the owner of the shelf it is on may each remove it. A note on the host's shelf
+-- (no shelf_id) can be removed by its writer, or by the site's owner in the Supabase Table Editor.
 drop policy if exists "notes are public" on public.hellos;
 create policy "notes are public" on public.hellos for select using (true);
 drop policy if exists "readers leave notes as themselves" on public.hellos;
 create policy "readers leave notes as themselves" on public.hellos for insert to authenticated
   with check (
-    author_id = auth.uid() and shelf_id <> auth.uid()
+    author_id = auth.uid() and (shelf_id is null or shelf_id <> auth.uid())
     and (select count(*) from public.hellos h where h.author_id = auth.uid() and h.created_at > now() - interval '1 day') < 20
   );
 drop policy if exists "writers and shelf owners remove notes" on public.hellos;

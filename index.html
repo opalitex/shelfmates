@@ -349,6 +349,7 @@ textarea.in{display:block;resize:none;line-height:1.4}
 .fnote .rm{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;padding:0 3px}.fnote .rm:hover{color:var(--fg)}
 .fnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .fnin{flex:1;min-width:140px;border-radius:999px;padding:6px 14px;font-size:13px}
+.fnote .nx{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}.fnote .nx:hover{color:var(--fg)}.fnote .nx svg{width:10px;height:10px;flex:none}
 .fnmsg{font-size:12px;color:var(--muted)}
 .chips .addc{border-style:dashed}
 .chips .addin{width:158px;padding:3px 11px;border-radius:999px;font-size:12px}
@@ -1724,13 +1725,15 @@ async function loadNotes(id,force){const c=helloCache.get(id);if(!hellos||(c&&!f
   try{const rows=await hellos.list(id);helloCache.set(id,{at:Date.now(),rows,ok:true})}catch(e){if(!c){hellos=null}} /* no table yet: the page goes on without notes */
   const box=document.querySelector("#feat .fnotes");if(box&&box.dataset.id===id)paintNotes(box)}
 function paintNotes(box){
-  const id=box.dataset.id,s=shelves.find(x=>x.id===id),rows=(helloCache.get(id)||{rows:[]}).rows,me=shelves.find(x=>x.mine&&isRow(x.id));
+  const id=box.dataset.id,s=shelves.find(x=>x.id===id)||(id===STEPH.id?STEPH:null),rows=(helloCache.get(id)||{rows:[]}).rows,me=shelves.find(x=>x.mine&&isRow(x.id));
   const had=box.querySelector(".fnin"),typing=had&&document.activeElement===had,at=typing?had.selectionStart:0;
   box.textContent="";if(!hellos||!s)return;
   const col=el("div"),open=helloOpen===id,show=open?rows:rows.slice(0,2);
   show.forEach(n=>{const who=shelves.find(x=>x.id===n.from),line=el("div","fnote"),by=el("button","by",who?who.name+(who.mine?" (you)":""):"a reader");by.type="button";
     if(who&&!who.mine)by.onclick=()=>showShelf(who.id);else by.disabled=true;
     line.append(el("span","","“"+tidyNote(n.body)+"”"),by);
+    /* a note is a first hello: the writer's X sits beside it, for the longer talk */
+    if(who&&who.link&&isX(who.link)){const x=el("a","nx");x.href=who.link;x.target="_blank";x.rel="noopener";x.innerHTML=XICO;x.append(linkLabel(who.link));x.setAttribute("aria-label",who.name+" on X");line.append(x)}
     if(me&&(n.from===me.id||id===me.id)){const rm=el("button","rm","×");rm.type="button";rm.setAttribute("aria-label","Remove this note");rm.onclick=async()=>{rm.disabled=true;try{await hellos.remove(n.id)}catch(e){}loadNotes(id,true)};line.append(rm)}
     col.append(line)});
   if(rows.length>2){const m=el("button","fnmore",open?"Show fewer":"+"+(rows.length-2)+" more");m.type="button";m.onclick=()=>{helloOpen=open?"":id;paintNotes(box);measure()};col.append(m)}
@@ -1771,7 +1774,7 @@ function renderFeat(s,B){
   /* the few readers nearest to you, a click away, whoever's shelf is standing */
   {const near=circle.filter(x=>x.id!==s.id).slice(0,3);if(near.length){const c=el("div","circ");c.append(el("span","k","Meet your circle"));
     near.forEach(o=>{const b=el("button","cchip");b.type="button";b.append(el("b","",o.name),el("span","",o.why));if(o.sample)b.append(el("i","","sample"));b.onclick=()=>showShelf(o.id);c.append(b)});l.append(c)}}
-  if(hellos&&isRow(s.id)){const old=head._notes,box=old&&old.dataset.id===s.id?old:el("div","fnotes");box.dataset.id=s.id;head._notes=box;nbox=box;if(typing&&box===old&&box.contains(tin))refocus=()=>{tin.focus();try{tin.setSelectionRange(tat,tat)}catch(e){}};else paintNotes(box);loadNotes(s.id)}
+  if(hellos&&(isRow(s.id)||s.host)){const old=head._notes,box=old&&old.dataset.id===s.id?old:el("div","fnotes");box.dataset.id=s.id;head._notes=box;nbox=box;if(typing&&box===old&&box.contains(tin))refocus=()=>{tin.focus();try{tin.setSelectionRange(tat,tat)}catch(e){}};else paintNotes(box);loadNotes(s.id)}
   const left=el("div","fleft"),src=photoSrc(s);if(src){const im=el("img","fthumb");im.alt="";im.src=src;im.onerror=()=>im.remove();left.append(im)}left.append(l);
   const act=el("div","facts2");
   if(s.host&&canEdit&&assets&&db){const b=el("button","chip",s.photo?"Change photo":"Add photo");b.type="button";b.onclick=()=>$("#hostFile").click();act.append(b)}
