@@ -336,6 +336,18 @@ textarea.in{display:block;resize:none;line-height:1.4}
 .cchip:hover{border-color:var(--fg);transform:translateY(-1px)}
 .cchip b{font-weight:600}.cchip span{color:var(--muted)}.cchip i{font:600 9px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .preview .cphoto{aspect-ratio:16/7}
+/* notes left on a shelf: the newest two, the rest a click away, and one field to leave your own */
+.fright{display:flex;flex-direction:column;align-items:flex-end;gap:14px;flex:none;max-width:100%}
+.fright.has{width:min(390px,36%)}
+.fnotes{display:flex;flex-direction:column;gap:7px;width:100%;text-align:left}.fnotes:empty{display:none}
+.fnotes>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fnote{font-size:13.5px;line-height:1.4;display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap}
+.fnote .by,.fnmore{border:0;background:none;padding:0;color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.fnote .by:disabled{text-decoration:none;cursor:default}.fnmore{align-self:flex-start}
+.fnote .rm{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;padding:0 3px}.fnote .rm:hover{color:var(--fg)}
+.fnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fnin{flex:1;min-width:140px;border-radius:999px;padding:6px 14px;font-size:13px}
+.fnmsg{font-size:12px;color:var(--muted)}
 .chips .addc{border-style:dashed}
 .chips .addin{width:158px;padding:3px 11px;border-radius:999px;font-size:12px}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:38px;margin-top:8px}
@@ -425,7 +437,7 @@ textarea.in{display:block;resize:none;line-height:1.4}
   #form{overflow:visible;margin-right:0;padding-right:0;-webkit-mask-image:none!important;mask-image:none!important}
 }
 @media (max-width:560px){.cards{grid-template-columns:1fr}}
-@media (max-width:560px){.fhead{flex-wrap:wrap}.fleft{flex-wrap:wrap}.fleft .kv{grid-template-columns:1fr;gap:3px}.fleft .kv .k{margin-top:7px}}
+@media (max-width:560px){.fhead{flex-wrap:wrap}.fleft{flex-wrap:wrap}.fleft .kv{grid-template-columns:1fr;gap:3px}.fright,.fright.has{width:100%;align-items:flex-start}.fleft .kv .k{margin-top:7px}}
 @media (max-width:560px){.steps{gap:2px;flex-wrap:nowrap}.steps button{padding:6px 8px 6px 4px;gap:6px;font-size:12.5px;white-space:nowrap}.steps .sarr{width:10px;margin-right:2px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
@@ -1051,7 +1063,7 @@ addEventListener("resize",()=>{const k=kMain();if(k===mainK)return;mainK=k;
   main=Stage(fresh,{k,caption:$("#mainCap"),onDetail:openDetail,hint:hintMain(),lean:LEAN,gaps:"always"});main.render(BOOKS,-1,false);main.filter(x=>activeCat==="All"||x.cat===activeCat)});
 
 /* ───────── detail ───────── */
-let cur=null,mode="turn",notes={},db=null,user=null,canEdit=false,tts=null,sample=null,finder=null,shelves=[],myId=null;
+let cur=null,mode="turn",notes={},db=null,user=null,canEdit=false,tts=null,sample=null,finder=null,shelves=[],myId=null,hellos=null;
 const R={x:-6,y:-30},V={x:0,y:0},P={x:0,y:0,on:false,over:false},C={x:-6,y:95,s:1},BK={w:300,h:450,d:40};let dragging=false,loopId=0,RD=null,toRead=0,srcEl=null,CL=null;
 const noHover=matchMedia("(hover:none)").matches,TURNHINT="";
 function openDetail(b,src){
@@ -1700,6 +1712,39 @@ function renderPeople(){
 }
 const kFeat=()=>Math.round(Math.max(.55,Math.min(.9,(VH()-800)/340))*50)/50;let featK=kFeat();
 addEventListener("resize",()=>{const k=kFeat();if(k!==featK){featK=k;featSig="";renderPeople()}});
+/* notes: one line a reader leaves on another reader's shelf, signed by their own shelf */
+const isRow=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const helloCache=new Map(),helloDraft=new Map();let helloOpen="",helloMsg="";
+const tidyNote=v=>String(v||"").replace(/\s+/g," ").trim().slice(0,200);
+async function loadNotes(id,force){const c=helloCache.get(id);if(!hellos||(c&&!force&&Date.now()-c.at<45000))return;
+  helloCache.set(id,{at:Date.now(),rows:c?c.rows:[]});
+  try{const rows=await hellos.list(id);helloCache.set(id,{at:Date.now(),rows})}catch(e){if(!c){hellos=null}} /* no table yet: the page goes on without notes */
+  const box=document.querySelector("#feat .fnotes");if(box&&box.dataset.id===id)paintNotes(box)}
+function paintNotes(box){
+  const id=box.dataset.id,s=shelves.find(x=>x.id===id),rows=(helloCache.get(id)||{rows:[]}).rows,me=shelves.find(x=>x.mine&&isRow(x.id));
+  const had=box.querySelector(".fnin"),typing=had&&document.activeElement===had,at=typing?had.selectionStart:0;
+  box.textContent="";if(!hellos||!s)return;
+  const col=el("div"),open=helloOpen===id,show=open?rows:rows.slice(0,2);
+  show.forEach(n=>{const who=shelves.find(x=>x.id===n.from),line=el("div","fnote"),by=el("button","by",who?who.name+(who.mine?" (you)":""):"a reader");by.type="button";
+    if(who&&!who.mine)by.onclick=()=>showShelf(who.id);else by.disabled=true;
+    line.append(el("span","","“"+tidyNote(n.body)+"”"),by);
+    if(me&&(n.from===me.id||id===me.id)){const rm=el("button","rm","×");rm.type="button";rm.setAttribute("aria-label","Remove this note");rm.onclick=async()=>{rm.disabled=true;try{await hellos.remove(n.id)}catch(e){}loadNotes(id,true)};line.append(rm)}
+    col.append(line)});
+  if(rows.length>2){const m=el("button","fnmore",open?"Show fewer":"+"+(rows.length-2)+" more");m.type="button";m.onclick=()=>{helloOpen=open?"":id;paintNotes(box);measure()};col.append(m)}
+  if(!s.mine){const r=el("div","fnrow");
+    if(me){const i=el("input","in fnin");i.maxLength=200;i.placeholder="Leave "+s.name+" a note";i.setAttribute("aria-label","Leave "+s.name+" a note");i.value=helloDraft.get(id)||"";i.oninput=()=>helloDraft.set(id,i.value);
+      const b=el("button","chip","Send");b.type="button";
+      const send=async()=>{const t=tidyNote(i.value);if(!t||b.disabled)return;b.disabled=true;helloMsg="";
+        try{await hellos.add(id,t);helloDraft.delete(id);Sound.shelve&&Sound.shelve(1)}catch(e){helloMsg="That didn't go through. Try again in a while."}
+        await loadNotes(id,true);const bx=document.querySelector("#feat .fnotes");if(bx&&bx.dataset.id===id)paintNotes(bx)};
+      b.onclick=send;i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send()}};r.append(i,b);
+      if(typing)requestAnimationFrame(()=>{i.focus();try{i.setSelectionRange(at,at)}catch(e){}})}
+    else{const b=el("button","chip","Add your shelf to leave a note");b.type="button";b.onclick=()=>{setStep(1);go(1)};r.append(b)}
+    if(helloMsg){r.append(el("span","fnmsg",helloMsg));helloMsg=""}
+    col.append(r)}
+  if(!col.childElementCount)return;
+  box.append(el("span","k","Notes"),col);
+}
 function renderFeat(s,B){
   const host=$("#feat");if(!s){host.textContent="";featSig="";return}
   const sig=s.id+"|"+(s.mine?1:0)+"|"+circle.map(x=>x.id).join(",")+"|"+(s.bio||"")+"|"+(s.topics||[]).join(",")+"|"+(s.areas||[]).join(",")+"|"+s.books.map(b=>norm(b.t)+"~"+(s.host?hostNote(b.t):b.note||"")).join(",");
@@ -1709,6 +1754,7 @@ function renderFeat(s,B){
     pl.append(stg);sc.append(pl);rail.append(el("div","floor"),sc);host.append(head,rail,cap);cap.classList.toggle("noted",s.books.some(b=>s.host?hostNote(b.t):b.note));
     const st=Stage(stg,{k:featK,caption:cap,onDetail:openDetail,lean:LEAN*.75});st.render(byArea(s.books).map(b=>({...b,owner:s.id,note:s.host?hostNote(b.t):b.note||""})),-1,true);
     if(HTURN){host.onpointermove=e=>{if(e.pointerType!=="mouse")return;const r=host.getBoundingClientRect();st.setPar((e.clientX-r.left)/r.width*2-1)};host.onpointerleave=()=>st.setPar(0)}}
+  const tin=head.querySelector(".fnin"),typing=!!tin&&document.activeElement===tin,tat=typing?tin.selectionStart:0;let refocus=null,nbox=null;
   head.textContent="";
   const l=el("div"),nm=el("div","fname",s.name+(s.mine?" (you)":""));if(s.sample)nm.append(el("span","badge","Sample"));l.append(nm);
   const ar=areasFor(s),kv=el("div","kv"),row=(k,v)=>kv.append(el("span","k",k),v);
@@ -1720,13 +1766,15 @@ function renderFeat(s,B){
   /* the few readers nearest to you, a click away, whoever's shelf is standing */
   {const near=circle.filter(x=>x.id!==s.id).slice(0,3);if(near.length){const c=el("div","circ");c.append(el("span","k","Might be in your circle"));
     near.forEach(o=>{const b=el("button","cchip");b.type="button";b.append(el("b","",o.name),el("span","",o.why));if(o.sample)b.append(el("i","","sample"));b.onclick=()=>showShelf(o.id);c.append(b)});l.append(c)}}
+  if(hellos&&isRow(s.id)){const old=head._notes,box=old&&old.dataset.id===s.id?old:el("div","fnotes");box.dataset.id=s.id;head._notes=box;nbox=box;if(typing&&box===old&&box.contains(tin))refocus=()=>{tin.focus();try{tin.setSelectionRange(tat,tat)}catch(e){}};else paintNotes(box);loadNotes(s.id)}
   const left=el("div","fleft"),src=photoSrc(s);if(src){const im=el("img","fthumb");im.alt="";im.src=src;im.onerror=()=>im.remove();left.append(im)}left.append(l);
   const act=el("div","facts2");
   if(s.host&&canEdit&&assets&&db){const b=el("button","chip",s.photo?"Change photo":"Add photo");b.type="button";b.onclick=()=>$("#hostFile").click();act.append(b)}
   if(s.mine){const b=el("button","chip","Edit shelf");b.type="button";b.onclick=editMine;act.append(b)}
   if(s.link){const a=el("a","chip",linkLabel(s.link)+" ↗");a.href=s.link;a.target="_blank";a.rel="noopener";act.append(a)}
   if(!s.mine&&B&&s.p>0){const r=el("div","ring",s.p+"%");r.style.setProperty("--p",s.p);r.title="Share of your shelf that is also on this one";act.append(r)}
-  head.append(left,act);
+  const right=el("div","fright"+(nbox?" has":""));right.append(act);if(nbox)right.append(nbox);
+  head.append(left,right);if(refocus)refocus();
 }
 /* the owner's own photo, for the card of the shelf this page opens on */
 {const f=el("input","sr");f.type="file";f.id="hostFile";f.accept="image/*";f.tabIndex=-1;document.body.append(f);
@@ -1787,6 +1835,7 @@ renderPeople();
   const [d,u,t,s,as]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("tts").catch(()=>null),claude.use("sample").catch(()=>null),claude.use("assets").catch(()=>null)]);
   hookTts(t);user=u;sample=s;assets=as;
   if(claude.standalone)try{finder=await claude.use("search")}catch(e){}
+  try{hellos=await claude.use("hellos")}catch(e){hellos=null}
   if(!d)return;db=d;
   try{myId=u?await u.id():null}catch(e){}
   try{canEdit=u?await u.canEdit():false}catch(e){}
