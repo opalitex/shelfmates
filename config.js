@@ -4,7 +4,7 @@
    The publishable key is meant to be public. Never put the service_role key or the database password here. */
 window.SHELF_CONFIG = {
   supabaseUrl: "https://omzdejterygghiarslwo.supabase.co",
-  supabaseKey: "G8Nw/u9v!A89UB,",
+  supabaseKey: "sb_publishable_IGZKl0lYIfoL8t9H1o3ZmA_kjVGWzWQ",
   /* the host's own line on each of their books, by book id: { frankl: "The one I give to friends." } */
   hostNotes: {}
 };
