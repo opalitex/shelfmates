@@ -270,7 +270,7 @@ button{cursor:pointer}
 .steps button[aria-current="true"]{color:var(--fg);background:var(--glass2);box-shadow:0 0 0 1px var(--line)}
 .steps button[aria-current="true"] b{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .side2{display:grid;min-width:0;min-height:0}.side2>*{grid-area:1/1;min-width:0;min-height:0}
-.preview{display:grid;place-items:center;visibility:hidden;opacity:0;transition:opacity .3s}.preview .card{width:min(380px,100%);cursor:default}.preview .card:hover{transform:none;box-shadow:none}
+.preview{display:grid;place-items:center;align-items:safe center;overflow-y:auto;scrollbar-width:thin;visibility:hidden;opacity:0;transition:opacity .3s}.preview .card{width:min(380px,100%);cursor:default}.preview .card:hover{transform:none;box-shadow:none}
 .maker[data-step="3"] .preview{visibility:visible;opacity:1}.maker[data-step="3"] .bench{visibility:hidden}
 .maker .saverow{grid-column:1/-1;margin-top:0}
 .cbio{font-size:14px;line-height:1.4;color:var(--fg)}.fbio{font-size:15px;margin-top:8px;max-width:64ch}
@@ -326,6 +326,18 @@ textarea.in{display:block;resize:none;line-height:1.4}
 .cfoot{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .cedit{border:1px solid var(--line);background:var(--glass2);color:var(--fg);border-radius:999px;padding:4px 13px;font-size:12.5px}
 .cedit:hover{border-color:var(--fg)}
+/* every line about a reader says what it is: a small label, then the thing itself */
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 12px;align-items:baseline}
+.k{font:600 10px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.fleft .kv{margin-top:11px;gap:8px 14px}.kv .fbio,.kv .areas,.kv .ftags{margin-top:0}
+.circ{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.circ .k{margin-right:4px}
+.cchip{display:inline-flex;align-items:baseline;gap:7px;border:1px solid var(--line);background:var(--glass);color:var(--fg);border-radius:999px;padding:5px 13px;font-size:12.5px;white-space:nowrap;transition:border-color .2s,transform .2s}
+.cchip:hover{border-color:var(--fg);transform:translateY(-1px)}
+.cchip b{font-weight:600}.cchip span{color:var(--muted)}.cchip i{font:600 9px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.preview .cphoto{aspect-ratio:16/7}
+.chips .addc{border-style:dashed}
+.chips .addin{width:158px;padding:3px 11px;border-radius:999px;font-size:12px}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:38px;margin-top:8px}
 .saverow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
 .status{font-size:12.5px;color:var(--muted)}
@@ -413,7 +425,7 @@ textarea.in{display:block;resize:none;line-height:1.4}
   #form{overflow:visible;margin-right:0;padding-right:0;-webkit-mask-image:none!important;mask-image:none!important}
 }
 @media (max-width:560px){.cards{grid-template-columns:1fr}}
-@media (max-width:560px){.fhead{flex-wrap:wrap}}
+@media (max-width:560px){.fhead{flex-wrap:wrap}.fleft{flex-wrap:wrap}.fleft .kv{grid-template-columns:1fr;gap:3px}.fleft .kv .k{margin-top:7px}}
 @media (max-width:560px){.steps{gap:2px;flex-wrap:nowrap}.steps button{padding:6px 8px 6px 4px;gap:6px;font-size:12.5px;white-space:nowrap}.steps .sarr{width:10px;margin-right:2px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
@@ -422,7 +434,7 @@ textarea.in{display:block;resize:none;line-height:1.4}
 </head>
 <body>
 <header class="bar" id="bar">
-  <nav aria-label="Sections"><button type="button" data-go="0">Shelf</button><button type="button" data-go="1">Add your shelf</button><button type="button" data-go="2">Readers</button></nav>
+  <nav aria-label="Sections"><button type="button" data-go="1">Add your shelf</button><button type="button" data-go="2">Readers</button></nav>
 </header>
 <main id="main">
   <section class="scene shelfsec" id="top" aria-label="Stephy's shelf">
@@ -1547,13 +1559,21 @@ $("#f-q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();
 $("#f-q").addEventListener("input",()=>{if(!$("#f-q").value.trim()&&!searching)showPicks()});
 $("#f-name").value=load("spine.name","");$("#f-link").value=load("spine.link","");$("#f-bio").value=load("spine.bio","");$("#f-topics").value=load("spine.topics","");
 /* three short steps: the photo, the books, then who you are */
-let step=1,myAreas=(v=>Array.isArray(v)?v.filter(x=>AREAS.includes(x)).slice(0,4):null)(load("spine.areas",null));
+const lc=x=>String(x).toLowerCase().trim();
+const tidyAreas=v=>{const out=[],seen=new Set();for(const x of Array.isArray(v)?v:[]){const t=String(x||"").replace(/\s+/g," ").trim().replace(/^#/,"").slice(0,24),k=lc(t);if(t&&!seen.has(k)){seen.add(k);out.push(AREAS.find(a=>lc(a)===k)||t)}}return out.slice(0,24)};
+let step=1,myAreas=(v=>Array.isArray(v)?tidyAreas(v):null)(load("spine.areas",null));
 const STEPS=[["Start with your shelf.","A photo of the real thing, however messy.","Add my books →"],["Bring the ones that made you.","Search a title, pick its cover, and watch your shelf fill up.","About you →"],["Meet the mind behind the books.","A little about you, so the right people say hello.",""]];
 /* the areas a reader shows: the ones they chose, else the ones their books fall into */
 const pickedAreas=()=>myAreas&&myAreas.length?myAreas:[];
-function renderAreas(){const host=$("#f-areas");if(!host)return;host.textContent="";const on=new Set(myAreas&&myAreas.length?myAreas:areasOf(draft));
-  AREAS.forEach(a=>{const b=el("button","",a);b.type="button";b.setAttribute("aria-pressed",String(on.has(a)));
-    b.onclick=()=>{if(on.has(a)){if(on.size<2)return;on.delete(a)}else{if(on.size>=4)return;on.add(a)}myAreas=AREAS.filter(x=>on.has(x));save("spine.areas",myAreas);renderAreas();renderPreview()};host.append(b)})}
+function renderAreas(){const host=$("#f-areas");if(!host)return;host.textContent="";
+  const cur=myAreas&&myAreas.length?myAreas:areasOf(draft),on=new Set(cur),extra=cur.filter(x=>!AREAS.includes(x));
+  const set=()=>{myAreas=[...AREAS.filter(x=>on.has(x)),...extra.filter(x=>on.has(x))];save("spine.areas",myAreas);renderAreas();renderPreview()};
+  [...AREAS,...extra].forEach(a=>{const b=el("button","",a);b.type="button";b.setAttribute("aria-pressed",String(on.has(a)));b.onclick=()=>{if(on.has(a)){if(on.size<2)return;on.delete(a)}else on.add(a);set()};host.append(b)});
+  /* and one of their own: it becomes a chip like the others, and a tap takes it away again */
+  const add=el("button","addc","+ Your own");add.type="button";add.onclick=()=>{const i=el("input","in addin");i.maxLength=24;i.placeholder="Type, then Enter";i.setAttribute("aria-label","Add your own");add.replaceWith(i);i.focus();let over=false;
+    const done=ok=>{if(over)return;over=true;const t=tidyAreas([i.value])[0];if(ok&&t&&!on.has(t)){on.add(t);if(!AREAS.includes(t))extra.push(t)}set();if(ok&&t)$("#f-areas .addc")?.focus()};
+    i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();done(true)}else if(e.key==="Escape"){e.preventDefault();done(false)}};i.onblur=()=>done(true)};
+  host.append(add)}
 function setStep(n){step=Math.max(1,Math.min(3,n));$("#maker").dataset.step=step;
   $("#h-make").textContent=STEPS[step-1][0];$("#makeSub").textContent=STEPS[step-1][1];if(step<3)$("#f-next").textContent=STEPS[step-1][2];
   document.querySelectorAll("#steps button").forEach(b=>{const d=+b.dataset.step<step;b.classList.toggle("done",d);b.firstElementChild.textContent=d?"✓":b.dataset.step});
@@ -1623,24 +1643,28 @@ const isX=u=>/^https:\/\/(?:www\.)?(?:x|twitter)\.com\//.test(u);
 const linkLabel=u=>{const m=u.match(/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,20})\/?$/);return m?"@"+m[1]:u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,"").slice(0,28)};
 /* what "you" means on this page: your saved shelf, else the row you are building */
 const basis=()=>{const me=shelves.find(s=>s.mine);const bs=me?me.books:draft;return bs.length?{set:titles(bs),saved:!!me}:null};
+let circle=[];const showShelf=id=>{const c=[...$("#cards").children].find(x=>x.dataset.id===id);if(c)c.click()};
 let featured=null,picked=false,featSig="",wantShelf=(()=>{try{return decodeURIComponent(((location.hash+"&"+location.search).match(/shelf=([^&#]+)/)||[])[1]||"")}catch(e){return ""}})();
 /* what a reader's card holds; the same card is shown as a preview while you fill in the last step */
 function fillCard(c,s,B){
   const h=el("div","chead"),l=el("div");l.append(el("div","cname",s.name+(s.mine?" (you)":"")));if(s.sample)l.append(el("span","badge","Sample"));h.append(l);
   let r=null;if(!s.mine&&B&&s.p>0){r=el("div","ring",s.p+"%");r.style.setProperty("--p",s.p);r.title="Share of your shelf that is also on this one";h.append(r)}
   const mini=el("div","mini");byArea(s.books).slice(0,22).forEach(b=>{const L=look(b),i=el("i");i.style.cssText=`background:${L.bg};width:${Math.round(L.th/3)}px;height:${Math.round(L.h/5.6)}px`;mini.append(i)});
-  const who=[];if(s.bio)who.push(el("div","cbio",s.bio));if(s.topics&&s.topics.length){const t=el("div","ctags");s.topics.forEach(x=>t.append(el("span","",x)));who.push(t)}
+  const ar=areasFor(s),kv=el("div","kv"),row=(k,v)=>kv.append(el("span","k",k),v),who=[];
+  if(s.bio)row("About",el("span","cbio",s.bio));
+  if(ar.length)row("Reads",el("span","cmeta",ar.join(" · ")));
+  if(s.topics&&s.topics.length){const t=el("span","ctags");s.topics.forEach(x=>t.append(el("span","",x)));row("Talks about",t)}
+  if(kv.childElementCount)who.push(kv);
   if(s.link){const x=el("span","cx");if(isX(s.link))x.innerHTML=XICO;x.append(isX(s.link)?linkLabel(s.link):linkLabel(s.link)+" ↗");who.push(x)}
-  const meta=el("div","cmeta"),ar=areasFor(s);meta.append(ar.length?ar.join(" · "):s.books.length+(s.books.length===1?" book":" books"));
   const sh=el("div","cmeta");
-  if(s.mine||s.preview)sh.textContent=ar.length?s.books.length+(s.books.length===1?" book":" books"):"";
+  if(s.mine||s.preview)sh.textContent=s.books.length+(s.books.length===1?" book":" books");
   else if(B&&s.sh.length)sh.append(el("b","",s.sh.length+" in common"),": "+s.sh.slice(0,2).map(b=>b.t).join(", ")+(s.sh.length>2?" and "+(s.sh.length-2)+" more":""));
   else sh.textContent=B?"Nothing in common yet":s.books.length+(s.books.length===1?" book":" books");
   let foot=sh;if(s.mine&&!s.preview){foot=el("div","cfoot");const e=el("button","cedit","Edit");e.type="button";e.onclick=ev=>{ev.stopPropagation();editMine()};e.onkeydown=ev=>ev.stopPropagation();foot.append(sh,e)}
   const src=photoSrc(s);
-  if(!src&&s.sample){const ph=fakePhoto(s,SAMPLES.indexOf(SAMPLES.find(x=>x.id===s.id)));if(r)ph.append(r);c.append(ph,h,...who,meta,foot)}
-  else if(src){const ph=el("div","cphoto"),im=el("img");im.alt="";im.loading="lazy";im.src=src;im.onerror=()=>{if(r)h.append(r);ph.remove();h.after(mini)};ph.append(im);if(r)ph.append(r);c.append(ph,h,...who,meta,foot)}
-  else c.append(h,...who,mini,meta,foot);
+  if(!src&&s.sample){const ph=fakePhoto(s,SAMPLES.indexOf(SAMPLES.find(x=>x.id===s.id)));if(r)ph.append(r);c.append(ph,h,...who,foot)}
+  else if(src){const ph=el("div","cphoto"),im=el("img");im.alt="";im.loading="lazy";im.src=src;im.onerror=()=>{if(r)h.append(r);ph.remove();h.after(mini)};ph.append(im);if(r)ph.append(r);c.append(ph,h,...who,foot)}
+  else c.append(h,mini,...who,foot);
 }
 const topicsOf=v=>(Array.isArray(v)?v:String(v||"").split(/[,，、;；\n]+/)).map(x=>String(x).replace(/\s+/g," ").trim().replace(/^#/,"").slice(0,24)).filter(Boolean).slice(0,3);
 /* back into the maker with the saved shelf laid out, at the books */
@@ -1655,8 +1679,11 @@ function renderPreview(){
 }
 function renderPeople(){
   const B=basis(),me=shelves.find(s=>s.mine);
-  const list=[...shelves.filter(s=>!s.mine).slice(0,40),STEPH,...SAMPLES].map(s=>{const sh=B?s.books.filter(b=>B.set.has(norm(b.t))):[];return {...s,sh,p:B?Math.round(sh.length/B.set.size*100):-1}})
-    .sort((a,b)=>b.p-a.p||(a.sample?1:0)-(b.sample?1:0)||(b.host?1:0)-(a.host?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
+  const myA=new Set((B?(me?areasFor(me):(pickedAreas().length?pickedAreas():areasOf(draft))):[]).map(lc)),myT=new Set((B?(me?me.topics||[]:topicsOf($("#f-topics").value)):[]).map(lc));
+  const list=[...shelves.filter(s=>!s.mine).slice(0,40),STEPH,...SAMPLES].map(s=>{const sh=B?s.books.filter(b=>B.set.has(norm(b.t))):[],sa=areasFor(s).filter(x=>myA.has(lc(x))),st=(s.topics||[]).filter(x=>myT.has(lc(x)));
+      return {...s,sh,p:B?Math.round(sh.length/B.set.size*100):-1,aff:sa.length*2+st.length*3,why:sh.length?sh.length+" in common":st.length?"also into "+st[0]:sa.length?"also reads "+sa[0]:""}})
+    .sort((a,b)=>b.p-a.p||b.aff-a.aff||(a.sample?1:0)-(b.sample?1:0)||(b.host?1:0)-(a.host?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
+  circle=B?list.filter(s=>s.p>0||s.aff>0).slice(0,4):[];
   if(me)list.unshift({...me,sh:[],p:-1});
   if(wantShelf&&list.some(s=>s.id===wantShelf)){featured=wantShelf;picked=true;wantShelf="";setTimeout(()=>go(2,true),60)}
   if(!picked||!list.some(s=>s.id===featured))featured=(me||list.find(s=>!s.host)||list[0]).id;
@@ -1675,7 +1702,7 @@ const kFeat=()=>Math.round(Math.max(.55,Math.min(.9,(VH()-800)/340))*50)/50;let 
 addEventListener("resize",()=>{const k=kFeat();if(k!==featK){featK=k;featSig="";renderPeople()}});
 function renderFeat(s,B){
   const host=$("#feat");if(!s){host.textContent="";featSig="";return}
-  const sig=s.id+"|"+(s.mine?1:0)+"|"+(s.bio||"")+"|"+(s.topics||[]).join(",")+"|"+(s.areas||[]).join(",")+"|"+s.books.map(b=>norm(b.t)+"~"+(s.host?hostNote(b.t):b.note||"")).join(",");
+  const sig=s.id+"|"+(s.mine?1:0)+"|"+circle.map(x=>x.id).join(",")+"|"+(s.bio||"")+"|"+(s.topics||[]).join(",")+"|"+(s.areas||[]).join(",")+"|"+s.books.map(b=>norm(b.t)+"~"+(s.host?hostNote(b.t):b.note||"")).join(",");
   let head=host.querySelector(".fhead");
   if(sig!==featSig){featSig=sig;host.textContent="";head=el("div","fhead");
     const rail=el("div","rail"),sc=el("div","scroller"),pl=el("div","plinth"),stg=el("div","stage"),cap=el("div","caption");
@@ -1684,18 +1711,20 @@ function renderFeat(s,B){
     if(HTURN){host.onpointermove=e=>{if(e.pointerType!=="mouse")return;const r=host.getBoundingClientRect();st.setPar((e.clientX-r.left)/r.width*2-1)};host.onpointerleave=()=>st.setPar(0)}}
   head.textContent="";
   const l=el("div"),nm=el("div","fname",s.name+(s.mine?" (you)":""));if(s.sample)nm.append(el("span","badge","Sample"));l.append(nm);
-  const ar=areasFor(s);if(ar.length){const a=el("div","areas");ar.forEach(x=>a.append(el("span","",x)));l.append(a)}
-  if(s.bio)l.append(el("div","fbio",s.bio));
-  if(s.topics&&s.topics.length){const t=el("div","ftags","Loves to talk about ");s.topics.forEach(x=>t.append(el("span","",x)));l.append(t)}
-  const n=s.books.length,meta=el("div","fmeta");meta.append(n+(n===1?" book":" books"));
-  if(!s.mine&&B){if(s.sh.length)meta.append(" · ",el("b","",s.sh.length+" in common with yours"),": "+s.sh.slice(0,4).map(b=>b.t).join(", ")+(s.sh.length>4?" and "+(s.sh.length-4)+" more":""));else meta.append(" · nothing in common with yours yet")}
-  l.append(meta);
+  const ar=areasFor(s),kv=el("div","kv"),row=(k,v)=>kv.append(el("span","k",k),v);
+  if(s.bio)row("About",el("span","fbio",s.bio));
+  if(ar.length){const a=el("span","areas");ar.forEach(x=>a.append(el("span","",x)));row("Reads",a)}
+  if(s.topics&&s.topics.length){const t=el("span","ftags");s.topics.forEach(x=>t.append(el("span","",x)));row("Loves to talk about",t)}
+  if(kv.childElementCount)l.append(kv);
+  if(!s.mine&&B){const meta=el("div","fmeta");if(s.sh.length)meta.append(el("b","",s.sh.length+" in common with yours"),": "+s.sh.slice(0,4).map(b=>b.t).join(", ")+(s.sh.length>4?" and "+(s.sh.length-4)+" more":""));else meta.append("Nothing in common with yours yet");l.append(meta)}
+  /* the few readers nearest to you, a click away, whoever's shelf is standing */
+  {const near=circle.filter(x=>x.id!==s.id).slice(0,3);if(near.length){const c=el("div","circ");c.append(el("span","k","Might be in your circle"));
+    near.forEach(o=>{const b=el("button","cchip");b.type="button";b.append(el("b","",o.name),el("span","",o.why));if(o.sample)b.append(el("i","","sample"));b.onclick=()=>showShelf(o.id);c.append(b)});l.append(c)}}
   const left=el("div","fleft"),src=photoSrc(s);if(src){const im=el("img","fthumb");im.alt="";im.src=src;im.onerror=()=>im.remove();left.append(im)}left.append(l);
   const act=el("div","facts2");
   if(s.host&&canEdit&&assets&&db){const b=el("button","chip",s.photo?"Change photo":"Add photo");b.type="button";b.onclick=()=>$("#hostFile").click();act.append(b)}
   if(s.mine){const b=el("button","chip","Edit shelf");b.type="button";b.onclick=editMine;act.append(b)}
   if(s.link){const a=el("a","chip",linkLabel(s.link)+" ↗");a.href=s.link;a.target="_blank";a.rel="noopener";act.append(a)}
-  if(!s.sample&&s.id!=="local"){const b=el("button","chip","Copy link");b.type="button";b.onclick=async()=>{const ok=await copyText(ART+"#shelf="+encodeURIComponent(s.id));b.textContent=ok?"Link copied":"Couldn't copy";setTimeout(()=>b.textContent="Copy link",1800)};act.append(b)}
   if(!s.mine&&B&&s.p>0){const r=el("div","ring",s.p+"%");r.style.setProperty("--p",s.p);r.title="Share of your shelf that is also on this one";act.append(r)}
   head.append(left,act);
 }
@@ -1705,7 +1734,7 @@ function renderFeat(s,B){
   try{const r=await readPhoto(file),up=await assets.upload(r.blob,{type:"image/jpeg"}),old=okId(notes._photo);
     notes._photo=okId(up.id);await db.doc("notes/steph").set({...notes});STEPH.photo=notes._photo;featSig="";renderPeople();
     if(old&&old!==notes._photo)assets.delete(old).catch(()=>{})}catch(e){}})}
-function clean(v,id){return{id,name:String(v.name||"Someone").slice(0,40),link:safeUrl(v.link),bio:String(v.bio||"").replace(/\s+/g," ").trim().slice(0,120),topics:topicsOf(v.topics),areas:(Array.isArray(v.areas)?v.areas:[]).filter(x=>AREAS.includes(x)).slice(0,4),photo:okId(v.photo),photoData:id==="local"?okData(v.photoData):"",updatedAt:+v.updatedAt||0,mine:id===myId,
+function clean(v,id){return{id,name:String(v.name||"Someone").slice(0,40),link:safeUrl(v.link),bio:String(v.bio||"").replace(/\s+/g," ").trim().slice(0,120),topics:topicsOf(v.topics),areas:tidyAreas(v.areas),photo:okId(v.photo),photoData:id==="local"?okData(v.photoData):"",updatedAt:+v.updatedAt||0,mine:id===myId,
   books:(Array.isArray(v.books)?v.books:[]).filter(b=>b&&b.t).slice(0,60).map(b=>({t:String(b.t).slice(0,90),a:String(b.a||"").slice(0,60),c:isHex(b.c)?b.c:"",ink:isHex(b.ink)?b.ink:"",about:String(b.about||"").slice(0,220),cat:AREAS.includes(b.cat)?b.cat:"",cv:okCv(b.cv),note:String(b.note||"").replace(/\s+/g," ").trim().slice(0,140)}))}}
 
 /* ───────── scenes ─────────
@@ -1728,7 +1757,7 @@ function paintScenes(){
     sc.style.transform=dy?`translateY(${dy.toFixed(1)}px)`:"";sc.style.filter=o<1&&o>.002&&!reduce?`blur(${((1-o)*7).toFixed(1)}px)`:"";
     sc.firstElementChild.style.transform=hold[i]?`translateY(${(-Math.max(0,Math.min(hold[i],y-a))/U).toFixed(1)}px)`:"";
     if(o>best){best=o;at=i}});
-  document.querySelectorAll("#bar nav button").forEach((b,i)=>b.setAttribute("aria-current",String(i===at)));
+  document.querySelectorAll("#bar nav button").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.go===at)));
 }
 function settle(){
   if(!$("#detail").hidden)return;const y=scrollY;
