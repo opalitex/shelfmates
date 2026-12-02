@@ -1,0 +1,40 @@
+-- Run this once in your Supabase project: SQL Editor, paste, Run.
+-- It makes one table for shelves, one public bucket for shelf photos, and the rules for who may write what.
+
+-- Shelves: one row per reader. "data" holds the name, link, photo id and the list of books with their lines.
+create table if not exists public.shelves (
+  id uuid primary key references auth.users (id) on delete cascade,
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  constraint shelves_data_small check (pg_column_size(data) < 60000)
+);
+alter table public.shelves enable row level security;
+
+-- Let the web page reach the table through the Data API. The row rules below still decide what each visitor may do.
+grant select on public.shelves to anon, authenticated;
+grant insert, update, delete on public.shelves to authenticated;
+
+-- Anyone may read every shelf. A reader may write only the row that carries their own id.
+drop policy if exists "shelves are public" on public.shelves;
+create policy "shelves are public" on public.shelves for select using (true);
+drop policy if exists "readers add their own shelf" on public.shelves;
+create policy "readers add their own shelf" on public.shelves for insert to authenticated with check (auth.uid() = id);
+drop policy if exists "readers change their own shelf" on public.shelves;
+create policy "readers change their own shelf" on public.shelves for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+drop policy if exists "readers remove their own shelf" on public.shelves;
+create policy "readers remove their own shelf" on public.shelves for delete to authenticated using (auth.uid() = id);
+
+-- Shelf photos: a public bucket, JPEG only, 1 MB at most. A reader writes only inside the folder named after their id.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('photos', 'photos', true, 1048576, array['image/jpeg'])
+on conflict (id) do update set public = true, file_size_limit = 1048576, allowed_mime_types = array['image/jpeg'];
+
+drop policy if exists "readers add their own photos" on storage.objects;
+create policy "readers add their own photos" on storage.objects for insert to authenticated
+  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "readers see their own photos" on storage.objects;
+create policy "readers see their own photos" on storage.objects for select to authenticated
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "readers remove their own photos" on storage.objects;
+create policy "readers remove their own photos" on storage.objects for delete to authenticated
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
