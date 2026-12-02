@@ -51,7 +51,7 @@ button{cursor:pointer}
 .sc-in{width:calc(100%/var(--u));min-height:calc(100vh/var(--u));min-height:calc(100svh/var(--u));margin-left:auto;margin-right:auto;scale:var(--u);transform-origin:50% 0;display:flex;flex-direction:column;justify-content:center;padding-top:66px;padding-bottom:60px}
 /* Readers opens like the other two, its heading and one shelf in the middle of the screen; the cards begin at the foot of it and carry on below */
 #shelves .sc-in{justify-content:flex-start;padding-top:0}
-.lead{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh/var(--u));min-height:calc(100svh/var(--u));padding-top:66px;padding-bottom:44px}
+.lead{display:flex;flex-direction:column;padding-top:clamp(66px,calc(9vh/var(--u)),120px);padding-bottom:14px}
 #shelves h2{max-width:none}
 .hero{text-align:center;padding:0 20px}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,min(calc(5.4vw/var(--u)),calc(7.6vh/var(--u))),66px);line-height:1.02;letter-spacing:-.01em;margin:0;text-wrap:balance}
@@ -77,8 +77,9 @@ button{cursor:pointer}
 /* while it is turned, the side of a book shows wherever its neighbour is shorter or stands apart: its front cover when the right end is nearer (tr),
    its back when the left end is (tl). Only those are drawn. Each runs down to the floor line, so no wedge of floor shows under a cover as it goes back */
 .stage.tr .bk.xr:not(.open) .f.front,.stage.tl .bk.xl:not(.open) .f.back{visibility:visible;transition:opacity .5s;overflow:visible}
-.stage.lean .bk:not(.open) .f.front::before,.stage.lean .bk:not(.open) .f.back::before{content:"";position:absolute;left:0;top:100%;width:100%;height:calc(var(--w)*var(--sk,0));background:linear-gradient(to top right,transparent 49.6%,var(--c) 50%)}
-.stage.lean .bk:not(.open) .f.back::before{background:linear-gradient(to top left,transparent 49.6%,var(--c) 50%)}
+.bk.hov:not(.open) .f.front,.bk.hov:not(.open) .f.back{overflow:visible}
+.bk.hov:not(.open) .f.front::before,.bk.hov:not(.open) .f.back::before,.stage.lean .bk:not(.open) .f.front::before,.stage.lean .bk:not(.open) .f.back::before{content:"";position:absolute;left:0;top:100%;width:100%;height:calc(var(--w)*var(--sk,0));background:linear-gradient(to top right,transparent 49.6%,var(--c) 50%)}
+.bk.hov:not(.open) .f.back::before,.stage.lean .bk:not(.open) .f.back::before{background:linear-gradient(to top left,transparent 49.6%,var(--c) 50%)}
 .stage *{pointer-events:none}
 .bk{position:relative;flex:none;width:var(--t);height:var(--h);margin-left:var(--ml,0px);transform-style:preserve-3d;transform:translateX(var(--dx,0px));transition:transform .5s var(--ease),z-index 0s .4s;outline:0}
 .box{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 100%;transform:translateY(var(--ty,0px)) translateZ(var(--tz,0px)) rotateY(var(--tr,0deg));transition:transform .5s var(--ease);animation:arrive .9s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms)}
@@ -99,7 +100,7 @@ button{cursor:pointer}
 .scroller.dragging{cursor:grabbing!important}
 .f{position:absolute;top:0;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:opacity .5s;overflow:hidden}
 .f.front,.f.back,.f.fore{visibility:hidden;transition:opacity .5s,visibility 0s .5s}
-.bk.open .f.front,.bk.open .f.back,.bk.open .f.fore{visibility:visible;transition:opacity .5s,visibility 0s}
+.bk.open .f.front,.bk.open .f.back,.bk.open .f.fore,.bk.hov .f.front,.bk.hov .f.back{visibility:visible;transition:opacity .5s,visibility 0s}
 .f.spine{left:0;width:100%;background:var(--c);background-size:var(--w) 100%;background-position:8% 0;color:var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--h)*.045) 0 calc(var(--h)*.035);border-radius:1.5px;
   box-shadow:0 1px 0 rgba(0,0,0,.28)}
@@ -310,8 +311,14 @@ button{cursor:pointer}
 .pickbtn:hover{color:var(--fg);border-color:var(--fg)}
 .pick:focus-within .pickbtn{outline:2px solid var(--accent);outline-offset:3px}
 .pickrm{border:0;background:none;color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:5px 4px}
-.cphoto{position:relative;margin:-18px -18px 2px;aspect-ratio:4/3;overflow:hidden;border-radius:17px 17px 0 0;background:var(--line)}
+.cphoto{position:relative;margin:-18px -18px 2px;aspect-ratio:16/10;overflow:hidden;border-radius:17px 17px 0 0;background:var(--line)}
 .cphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.cphoto.fake{display:flex;flex-direction:column;background:linear-gradient(180deg,#c99a63,#b98651)}
+.cphoto.fake.fk1{background:linear-gradient(180deg,#f1eee8,#e2ddd3)}
+.cphoto.fake.fk2{background:linear-gradient(180deg,#4a382b,#35271d)}
+.fkrow{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:4.5%;padding:5% 6% 0;border-bottom:9px solid rgba(0,0,0,.2);box-shadow:inset 0 -14px 16px -12px rgba(0,0,0,.4)}
+.fk1 .fkrow{border-bottom-color:rgba(0,0,0,.09)}
+.fkrow i{position:relative;display:block;height:92%;aspect-ratio:.66;--w:60px;background:var(--c) center/cover no-repeat;border-radius:1px 2px 2px 1px;box-shadow:2px 3px 6px rgba(0,0,0,.35),inset 2px 0 2px rgba(255,255,255,.18);overflow:hidden;font-style:normal}
 .fthumb{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none;border:1px solid var(--line)}
 .fleft{display:flex;gap:16px;align-items:flex-start;min-width:0}
 /* a card that asks for a follow, a minute after the page opens; always dark, whatever the theme */
@@ -672,7 +679,16 @@ function paintSpine(node,L){
 function paintCover(node,b,w){
   if(b.img&&!b.cv){node.style.backgroundImage=`url("${b.img}")`;return}
   if(w)node.style.setProperty("--w",w+"px");node.append(genCover(b));
-  if(b.img){const im=new Image();im.onload=()=>{if(im.naturalWidth>40&&node.isConnected){node.textContent="";node.style.backgroundImage=`url("${b.img}")`;node.style.backgroundSize="cover";node.style.backgroundPosition="center"}};im.src=b.img}
+  if(b.img){const im=new Image();im.onload=()=>{if(im.naturalWidth>40&&node.isConnected){node.textContent="";node.style.backgroundImage=`url("${b.img}")`;node.style.backgroundSize="cover";node.style.backgroundPosition="center";sharpen(node,b.img)}};im.src=b.img}
+}
+/* the catalogue's large size is only about 300 px wide: once it shows, fetch the full-size scan quietly and swap it in */
+const sharp=new Map();
+function sharpen(node,src){
+  const hi=/-L\.jpg$/.test(src)?src.replace(/-L\.jpg$/,".jpg"):"";if(!hi)return;
+  const use=()=>{if(node.isConnected)node.style.backgroundImage=`url("${hi}")`};
+  const st=sharp.get(hi);if(st===true){use();return}if(st){st.push(use);return}
+  const q=[use];sharp.set(hi,q);
+  setTimeout(()=>{const im=new Image();im.onload=()=>{if(im.naturalWidth>320){sharp.set(hi,true);q.forEach(f=>f())}else sharp.delete(hi)};im.onerror=()=>sharp.delete(hi);im.src=hi},1200+sharp.size*150);
 }
 function genCover(L){
   const g=el("span","gen");g.append(el("i"),el("b",isCJK(L.t)?"cjk":"",L.t),el("span","",L.a||""));return g;
@@ -752,7 +768,7 @@ addEventListener("pointerdown",()=>Sound.wake(),true);addEventListener("keydown"
 const PERSP=2200,RAD=Math.PI/180,TH_H=0,TH_O=76;
 function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint="",lean=0,gaps="auto"}){
   const scroller=stage.closest(".scroller"),plinth=stage.parentElement;
-  let row=null,tilt=0,dropH=0,kids=[],openEl=null,hoverEl=null,selEl=null,pan=0,sway=0,swayT=0,raf=0,ptr=null,base=[],ex=[],pk=[],settle=0,drag=null,swallow=false,edge=0,lastX=0;
+  let row=null,hitF=0,turn=0,turnT=0,tilt=0,dropH=0,kids=[],openEl=null,hoverEl=null,selEl=null,pan=0,sway=0,swayT=0,raf=0,ptr=null,base=[],ex=[],pk=[],settle=0,drag=null,swallow=false,edge=0,lastX=0;
   const pH=Math.round(100*k),pO=Math.round(44*k),padH=0,padO=2,PAD=Math.round((mode==="edit"?44:180)*k);
   const origin=()=>scroller.scrollLeft+scroller.clientWidth/2-plinth.offsetLeft;
   const size=e=>Math.max(0,Math.min(1,(e._t/k-18)/50)); /* 0 thin … 1 thick, sets the pitch of its sound */
@@ -783,7 +799,8 @@ function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""
          A book turned round is laid out for the square row, which is where the row is heading. */
       const T=deg?0:-tilt*RAD,tc=Math.cos(T),ts=Math.sin(T),at=v=>ox+(v-ox)*tc*PERSP/(PERSP+(v-ox)*ts),sl=at(rl),sw=at(rl+e._t)-sl;
       /* and it faces the eye as it comes, spine on, whatever way the row is turned */
-      if(!deg){if(Math.abs(tilt)>.05){const v=(rl+e._t/2<ox?rl+e._t:rl)-ox;a=Math.max(-30,Math.min(30,Math.atan((v*tc+p*ts)/(PERSP+v*ts-p*tc))/RAD-tilt));e.style.setProperty("--rh",a.toFixed(2)+"deg")}else e.style.removeProperty("--rh")}
+      /* the book under the pointer turns with it, a little to the left or the right, while the row stands still */
+      if(!deg){a=(e._rr||0)+turn*HTURN;e.style.setProperty("--rh",a.toFixed(2)+"deg")}
       const th=a*RAD;
       let x0=rl,[L,R]=foot(e,x0,th,p,ox,tc,ts);
       const E=Math.max(0,R-L-sw+2*pad);
@@ -804,7 +821,7 @@ function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""
     const px=v=>ox+(v-ox)*c*PERSP/(PERSP+(v-ox)*s);
     for(let i=0;i<kids.length;i++){const e=kids[i];if(e.classList.contains("away"))continue;
       let l=e.offsetLeft+(base[i]||0),w=e._t;const z=ex[i];if(z){l-=z.self+z.half;w+=2*z.half}
-      if(x>=px(l)&&x<px(l+w)){const g=PERSP/(PERSP+(l+w/2-ox)*s);return cy>=r.bottom-(e._h*g*(z?1.1:1)+24)*S&&cy<=r.bottom+(z?44:14)*S?e:null}}
+      if(x>=px(l)&&x<px(l+w)){hitF=z?0:Math.max(-1,Math.min(1,(x-px(l))/(px(l+w)-px(l))*2-1));const g=PERSP/(PERSP+(l+w/2-ox)*s);return cy>=r.bottom-(e._h*g*(z?1.1:1)+24)*S&&cy<=r.bottom+(z?44:14)*S?e:null}}
     return null;
   }
   function order(){
@@ -815,27 +832,29 @@ function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""
   }
   /* the whole row slides a little against the pointer (v = where the pointer is across the shelf, -1 … 1).
      The eye slides with it, so no book changes shape and none can touch its neighbour. */
-  function loop(now){const dt=Math.min(80,now-(loop.t||now-16)),was=tilt;loop.t=now;sway+=(swayT-sway)*(1-Math.exp(-dt/45));
+  function loop(now){const dt=Math.min(80,now-(loop.t||now-16)),was=turn;loop.t=now;sway+=(swayT-sway)*(1-Math.exp(-dt/45));turn+=(turnT-turn)*(1-Math.exp(-dt/90));
     /* and it turns toward the pointer's side: that end comes nearer, the far end falls back. A book turned round, or one being carried, stands the row square again. */
     const want=lean&&!openEl&&!(drag&&drag.on)?swayT*lean:0;tilt+=(want-tilt)*(1-Math.exp(-dt/140));
-    const live=Math.abs(swayT-sway)>.002||Math.abs(want-tilt)>.02;if(!live){sway=swayT;tilt=want;loop.t=0}
-    pan=-sway*36*k;plinth.style.transform=pan?`translateX(${pan.toFixed(2)}px)`:"";
+    const live=Math.abs(swayT-sway)>.002||Math.abs(want-tilt)>.02||Math.abs(turnT-turn)>.004;if(!live){sway=swayT;tilt=want;turn=turnT;loop.t=0}
+    pan=0;
     if(row){const on=Math.abs(tilt)>.05;stage.classList.toggle("lean",on);stage.classList.toggle("tr",tilt>.05);stage.classList.toggle("tl",tilt<-.05);
       /* the slant keeps every book standing on the floor line, whichever end is nearer */
       row.style.transform=on?`rotateY(${(-tilt).toFixed(2)}deg) skewY(${(Math.atan(dropH*Math.sin(-tilt*RAD)/PERSP)/RAD).toFixed(3)}deg)`:""}
     /* it keeps up with the pointer, and the book under a resting pointer stays the highlighted one */
-    if(ptr&&!drag){const e=hit(ptr.x,ptr.y);if(e!==hoverEl)setHover(e);else if(e&&e!==openEl&&Math.abs(tilt-was)>.01)layout()}
+    if(ptr&&!drag){const e=hit(ptr.x,ptr.y);if(e!==hoverEl)setHover(e);else if(e&&e!==openEl&&Math.abs(turn-was)>.002)layout()}
     raf=live?requestAnimationFrame(loop):0}
   const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
-  function setPar(v){swayT=Math.max(-1,Math.min(1,v));kick()}
+  function setPar(){}
   function setCap(){
     if(!caption)return;const e=hoverEl||openEl||selEl;const key=e?e._b.t+(e===openEl):"";
-    if(caption._key===key)return;caption._key=key;
-    caption.classList.add("swap");
-    setTimeout(()=>{caption.textContent="";
+    if(caption._key===key)return;const had=!!caption._key;caption._key=key;clearTimeout(caption._t);
+    const put=()=>{caption.textContent="";
       if(!e){if(hint)caption.append(el("div","cap-cat"),el("p","cap-title hint",hint))}
       else{const b=e._b;caption.append(el("div","cap-cat",b.cat||""),el("p","cap-title"+(isCJK(b.t)?" cjk":""),b.t),el("div","cap-by",b.a||""));if(b.note)caption.append(el("div","cap-note","“"+b.note+"”"))}
-      caption.classList.remove("swap")},reduce?0:140);
+      caption.classList.remove("swap")};
+    if(e&&had){put();return}
+    if(!e){caption._t=setTimeout(()=>{caption.classList.add("swap");caption._t=setTimeout(put,reduce?0:140)},reduce?0:260);return}
+    caption.classList.add("swap");caption._t=setTimeout(put,reduce?0:140);
   }
   function setHover(e){if(e===hoverEl)return;if(hoverEl)hoverEl.classList.remove("hov");hoverEl=e;if(e){e.classList.add("hov");if(e!==openEl)Sound.tick(size(e))}layout();setCap()}
   function setOpen(e){
@@ -913,7 +932,7 @@ function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""
       if(!drag.on&&Math.abs(ev.clientX-drag.x0)>6){if(openEl){openEl.classList.remove("open");openEl=null;layout()}drag.on=true;kick();try{scroller.setPointerCapture(drag.id)}catch(_){}
         if(hoverEl){hoverEl.classList.remove("hov");hoverEl=null}drag.e.classList.add("drag");scroller.classList.add("dragging");if(!edge)edge=requestAnimationFrame(edgeLoop)}
       if(drag.on){dragTo();return}}
-    if(ev.pointerType==="touch")return;ptr={x:ev.clientX,y:ev.clientY};const e=hit(ev.clientX,ev.clientY);scroller.style.cursor=e?(mode==="edit"&&onMove&&kids.length>1?"grab":"pointer"):"";setHover(e)});
+    if(ev.pointerType==="touch")return;ptr={x:ev.clientX,y:ev.clientY};const e=hit(ev.clientX,ev.clientY);turnT=e&&e!==openEl&&HTURN?hitF:0;kick();scroller.style.cursor=e?(mode==="edit"&&onMove&&kids.length>1?"grab":"pointer"):"";setHover(e)});
   scroller.addEventListener("pointerleave",()=>{ptr=null;if(drag)return;scroller.style.cursor="";setHover(null)});
   scroller.addEventListener("click",ev=>{if(swallow||drag)return;const e=hit(ev.clientX,ev.clientY);if(e)act(e);else if(mode==="edit"){if(selEl)deselect()}else if(openEl)setOpen(null)});
   scroller.addEventListener("scroll",()=>{order();clearTimeout(settle);settle=setTimeout(layout,140)},{passive:true});
@@ -929,7 +948,7 @@ function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""
 /* as large as the window lets the whole row stand: its height, and its width when every book is in a row */
 const ROW1=BOOKS.reduce((a,b)=>a+b.th,0)+30*(new Set(BOOKS.map(b=>b.cat)).size-1)+360;
 const kMain=()=>{const W=VW(),w=W<560?.7:W<900?.86:Math.max(.86,Math.min(1.6,(W-56)/ROW1));return Math.round(Math.max(.6,Math.min(w,(VH()-484)/340))*50)/50};
-const LEAN=reduce?0:16;
+const LEAN=0,HTURN=reduce?0:20;
 const hintMain=()=>"";
 let mainK=kMain();
 let main=Stage($("#mainStage"),{k:mainK,caption:$("#mainCap"),onDetail:openDetail,hint:hintMain(),lean:LEAN,gaps:"always"});
@@ -1470,6 +1489,13 @@ const SAMPLES=[
  {id:"s-novelist",name:"The novelist",books:[sb("One Hundred Years of Solitude","Gabriel García Márquez","#e0a526","#1c1c1c","Fiction","Seven generations of one family, in a town where the miraculous is ordinary."),sb("活着","余华","#1c1c1c","#f4f1ea","Fiction","One man outlives nearly everything he loves, across decades of upheaval in China."),mineB("frankl"),sb("The Remains of the Day","Kazuo Ishiguro","#274b7a","#f2f0eb","Fiction","A butler looks back on a life of perfect service, and what it cost him."),sb("Middlemarch","George Eliot","#2f4f46","#e8e1d3","Fiction","A provincial English town, and the gap between what people hope for and what they settle into."),sb("红楼梦","曹雪芹","#b5532d","#f3e9d2","Fiction","The slow fall of a great family, seen through the young people at its heart."),sb("Beloved","Toni Morrison","#7a1f2b","#f4f1ea","Fiction","A mother who escaped slavery is haunted by what she did to stay free."),mineB("xzmb1")]},
  {id:"s-sociologist",name:"The sociologist",books:[mineB("shift"),sb("Bowling Alone","Robert D. Putnam","#c9a227","#1c1c1c","History & Society","How Americans stopped joining things, and what a society loses with its clubs."),mineB("olson"),sb("Invisible Women","Caroline Criado Perez","#f3e04e","#1c1c1c","History & Society","How data that leaves out women shapes medicine, cities and work."),sb("Evicted","Matthew Desmond","#d9d4cc","#1c1c1c","History & Society","Eight families in Milwaukee, and how losing a home keeps people poor."),mineB("stubborn"),sb("The Death and Life of Great American Cities","Jane Jacobs","#5d2b55","#ffffff","History & Society","Why lively streets, mixed uses and short blocks keep a city safe and alive."),mineB("xzmb2")]}
 ].map(x=>({...x,sample:true}));
+/* a sample shelf has no photo of its own, so one is drawn for it: its books face out on a bookcase, in one of three finishes.
+   It shows a visitor what a card looks like once a photo is added. */
+function fakePhoto(s,n){
+  const ph=el("div","cphoto fake fk"+((n%3+3)%3));const bs=s.books.slice(0,8),per=Math.ceil(bs.length/2);
+  for(let r=0;r<2;r++){const row=el("div","fkrow");bs.slice(r*per,r*per+per).forEach(b=>{const L=look(b),i=el("i");i.style.setProperty("--c",L.bg);i.style.setProperty("--ink",L.ink);paintCover(i,L,60);row.append(i)});ph.append(row)}
+  return ph;
+}
 const titles=bs=>new Set(bs.map(b=>norm(b.t)));
 const areasOf=bs=>{const m=new Map();for(const b of bs){const c=catOf(b);if(c)m.set(c,(m.get(c)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])};
 const linkLabel=u=>{const m=u.match(/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,20})\/?$/);return m?"@"+m[1]:u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,"").slice(0,28)};
@@ -1497,13 +1523,14 @@ function renderPeople(){
     else if(B&&s.sh.length)sh.append(el("b","",s.sh.length+" in common"),": "+s.sh.slice(0,2).map(b=>b.t).join(", ")+(s.sh.length>2?" and "+(s.sh.length-2)+" more":""));
     else sh.textContent=B?"Nothing in common yet":s.books.length+(s.books.length===1?" book":" books");
     const src=photoSrc(s);
-    if(src){const ph=el("div","cphoto"),im=el("img");im.alt="";im.loading="lazy";im.src=src;im.onerror=()=>{if(r)h.append(r);ph.remove();h.after(mini)};ph.append(im);if(r)ph.append(r);c.append(ph,h,meta,sh)}
+    if(!src&&s.sample){const ph=fakePhoto(s,SAMPLES.indexOf(s.id?SAMPLES.find(x=>x.id===s.id):s));if(r)ph.append(r);c.append(ph,h,meta,sh)}
+    else if(src){const ph=el("div","cphoto"),im=el("img");im.alt="";im.loading="lazy";im.src=src;im.onerror=()=>{if(r)h.append(r);ph.remove();h.after(mini)};ph.append(im);if(r)ph.append(r);c.append(ph,h,meta,sh)}
     else c.append(h,mini,meta,sh);
     c.dataset.id=s.id;c.onclick=()=>{picked=true;if(featured!==s.id){featured=s.id;Sound.shelve(s.books.length);host.querySelectorAll(".card").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.id===s.id)));renderFeat(s,B);measure()}go(2)};
     host.append(c)});
   measure();
 }
-const kFeat=()=>Math.round(Math.max(.6,Math.min(1.3,(VH()-600)/340))*50)/50;let featK=kFeat();
+const kFeat=()=>Math.round(Math.max(.55,Math.min(.9,(VH()-800)/340))*50)/50;let featK=kFeat();
 addEventListener("resize",()=>{const k=kFeat();if(k!==featK){featK=k;featSig="";renderPeople()}});
 function renderFeat(s,B){
   const host=$("#feat");if(!s){host.textContent="";featSig="";return}
@@ -1513,7 +1540,7 @@ function renderFeat(s,B){
     const rail=el("div","rail"),sc=el("div","scroller"),pl=el("div","plinth"),stg=el("div","stage"),cap=el("div","caption");
     pl.append(stg);sc.append(pl);rail.append(el("div","floor"),sc);host.append(head,rail,cap);cap.classList.toggle("noted",s.books.some(b=>s.host?hostNote(b.t):b.note));
     const st=Stage(stg,{k:featK,caption:cap,onDetail:openDetail,lean:LEAN*.75});st.render(byArea(s.books).map(b=>({...b,owner:s.id,note:s.host?hostNote(b.t):b.note||""})),-1,true);
-    if(LEAN){host.onpointermove=e=>{if(e.pointerType!=="mouse")return;const r=host.getBoundingClientRect();st.setPar((e.clientX-r.left)/r.width*2-1)};host.onpointerleave=()=>st.setPar(0)}}
+    if(HTURN){host.onpointermove=e=>{if(e.pointerType!=="mouse")return;const r=host.getBoundingClientRect();st.setPar((e.clientX-r.left)/r.width*2-1)};host.onpointerleave=()=>st.setPar(0)}}
   head.textContent="";
   const l=el("div"),nm=el("div","fname",s.name+(s.mine?" (you)":""));if(s.sample)nm.append(el("span","badge","Sample"));l.append(nm);
   const ar=areasOf(s.books);if(ar.length){const a=el("div","areas");ar.forEach(x=>a.append(el("span","",x)));l.append(a)}
@@ -1559,10 +1586,8 @@ function paintScenes(){
     if(o>best){best=o;at=i}});
   document.querySelectorAll("#bar nav button").forEach((b,i)=>b.setAttribute("aria-current",String(i===at)));
 }
-const cardStop=()=>Math.min(hold[2],Math.round(($("#cards").offsetTop-74)*U));
 function settle(){
   if(!$("#detail").hidden)return;const y=scrollY;
-  {const a=tops[2],L=cardStop();if(L>40&&y>a+2&&y<a+L-2){const f=(y-a)/L,t=Math.min(.12,60/L);scrollTo({top:dir>0?(f>t?a+L:a):(f<1-t?a:a+L),behavior:reduce?"auto":"smooth"});return}}
   for(let i=1;i<scenes.length;i++){const a=tops[i]-fadeLen,b=tops[i];
     /* one notch of a wheel is enough to carry on, however tall the window */
     if(y>a+2&&y<b-2){const f=(y-a)/fadeLen,t=Math.min(.12,60/fadeLen);scrollTo({top:dir>0?(f>t?b:a):(f<1-t?a:b),behavior:reduce?"auto":"smooth"});return}}
