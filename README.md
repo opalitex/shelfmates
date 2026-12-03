@@ -58,4 +58,4 @@ Issues and pull requests are welcome.
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). Book covers are loaded from Open Library and belong to their publishers. The book introductions on the host's shelf are original summaries with their sources listed on each book.
+The code is under the [MIT licence](LICENSE). Book covers are loaded from Open Library (five from Kobo's image server) and belong to their publishers. No cover files are stored in this repository. The book introductions on the host's shelf are original summaries with their sources listed on each book.
