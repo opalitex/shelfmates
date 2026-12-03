@@ -18,6 +18,7 @@
   --cond:"Barlow Condensed","Arial Narrow",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --ease:cubic-bezier(.22,.8,.2,1);
+  --u:1; /* how far the page is enlarged on a large window; set from the window size */
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#121417; --bg2:#1b1e22; --fg:#eceef1; --muted:#99a1ab; --line:rgba(255,255,255,.13);
@@ -31,7 +32,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:radial-gradient(110% 60% at 50% 0%,var(--bg2),var(--bg) 70%) no-repeat fixed,var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.6;overflow-x:hidden;padding:0}
-.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:clamp(1180px,calc(66vw/var(--u)),1600px);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
@@ -39,25 +40,28 @@ button{cursor:pointer}
 
 /* ───────── the shelf ───────── */
 /* Three scenes share the same place on the screen. Scrolling dissolves one into the next, at the pace of the scroll. */
-.bar{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:11px max(16px,env(safe-area-inset-right,0px)) 18px max(16px,env(safe-area-inset-left,0px));
+.bar{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:calc(11px*var(--u)) max(calc(16px*var(--u)),env(safe-area-inset-right,0px)) calc(18px*var(--u)) max(16px,env(safe-area-inset-left,0px));
   background:linear-gradient(var(--bg2) 30%,transparent)}
-.bar button,.bar a{border:0;background:none;color:var(--muted);font-size:12.5px;padding:6px 10px;border-radius:999px;text-decoration:none;white-space:nowrap}
+.bar button,.bar a{border:0;background:none;color:var(--muted);font-size:calc(12.5px*var(--u));padding:calc(6px*var(--u)) calc(10px*var(--u));border-radius:999px;text-decoration:none;white-space:nowrap}
 .bar button:hover,.bar a:hover{color:var(--fg)}
 .bar nav{display:flex;gap:2px}
 .bar nav button[aria-current="true"]{color:var(--fg);background:var(--glass);box-shadow:0 0 0 1px var(--line)}
 .scene{position:fixed;inset:0;overflow:hidden}
-.sc-in{width:100%;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:66px;padding-bottom:60px}
-#shelves .sc-in{justify-content:flex-start}
+/* in a larger window the type grows a little (--u) and the books, sized on their own, take up the room */
+.sc-in{width:calc(100%/var(--u));min-height:calc(100vh/var(--u));min-height:calc(100svh/var(--u));margin-left:auto;margin-right:auto;scale:var(--u);transform-origin:50% 0;display:flex;flex-direction:column;justify-content:center;padding-top:66px;padding-bottom:60px}
+/* Readers opens like the other two, its heading and one shelf in the middle of the screen; the cards begin at the foot of it and carry on below */
+#shelves .sc-in{justify-content:flex-start;padding-top:0}
+.lead{display:flex;flex-direction:column;padding-top:clamp(66px,calc(9vh/var(--u)),120px);padding-bottom:14px}
 #shelves h2{max-width:none}
 .hero{text-align:center;padding:0 20px}
-.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,min(5.4vw,7.6vh),66px);line-height:1.02;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,min(calc(5.4vw/var(--u)),calc(7.6vh/var(--u))),66px);line-height:1.02;letter-spacing:-.01em;margin:0;text-wrap:balance}
 .hero p{margin:10px 0 0;color:var(--muted)}
-.next{position:absolute;left:50%;bottom:14px;translate:-50% 0;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--muted);display:grid;place-items:center}
-.next::before{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;rotate:45deg;translate:0 -2px}
+.next{position:absolute;left:50%;bottom:calc(14px*var(--u));translate:-50% 0;width:calc(38px*var(--u));height:calc(38px*var(--u));border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--muted);display:grid;place-items:center}
+.next::before{content:"";width:calc(8px*var(--u));height:calc(8px*var(--u));border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;rotate:45deg;translate:0 -2px}
 .next:hover{color:var(--fg);border-color:var(--fg)}
-.shelfsec .sc-in{padding-top:58px;padding-bottom:50px}
-.shelfsec .rail{--rt:54px;--rb:clamp(96px,15vh,150px)}
-#make h2{max-width:22ch}
+.shelfsec .sc-in{padding-top:58px;padding-bottom:62px}
+.shelfsec .rail{--rt:54px;--rb:clamp(84px,calc(13vh/var(--u)),150px)}
+#make h2{max-width:none}
 
 .rail{position:relative;--rt:90px;--rb:150px}
 .scroller{position:relative;z-index:1;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:var(--rt) 0 var(--rb)}
@@ -66,8 +70,18 @@ button{cursor:pointer}
 .floor{position:absolute;left:0;right:0;bottom:0;height:var(--rb);z-index:0;pointer-events:none;
   background:linear-gradient(to bottom,var(--gloss),transparent 72%);
   -webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 30%,#000 70%,transparent 96%);mask-image:linear-gradient(90deg,transparent 4%,#000 30%,#000 70%,transparent 96%)}
-.stage{position:relative;display:flex;align-items:flex-end;padding:0 var(--pad,180px);perspective:2200px;perspective-origin:50% -6%;
+.stage{position:relative;perspective:2200px;perspective-origin:50% -6%;
   -webkit-box-reflect:below 0 linear-gradient(transparent 56%,rgba(0,0,0,.26))}
+/* the row is one solid thing: it turns a little toward the side the pointer is on, the way a shelf does as you walk along it */
+.row{position:relative;display:flex;align-items:flex-end;padding:0 var(--pad,180px);transform-style:preserve-3d}
+/* while it is turned, the side of a book shows wherever its neighbour is shorter or stands apart: its front cover when the right end is nearer (tr),
+   its back when the left end is (tl). Only those are drawn. Each runs down to the floor line, so no wedge of floor shows under a cover as it goes back */
+.stage.tr .bk.xr:not(.open) .f.front,.stage.tl .bk.xl:not(.open) .f.back{visibility:visible;transition:opacity .5s;overflow:visible}
+/* a side that shows past a shorter neighbour, a gap or a book that moved aside is always drawn: the cover on its right, the back on its left */
+.bk.vr:not(.open) .f.front,.bk.vl:not(.open) .f.back{visibility:visible;transition:opacity .5s;overflow:visible}
+.bk.hov:not(.open) .f.front,.bk.hov:not(.open) .f.back{overflow:visible}
+.bk.vr:not(.open) .f.front::before,.bk.vl:not(.open) .f.back::before,.bk.hov:not(.open) .f.front::before,.bk.hov:not(.open) .f.back::before,.stage.lean .bk:not(.open) .f.front::before,.stage.lean .bk:not(.open) .f.back::before{content:"";position:absolute;left:0;top:100%;width:100%;height:calc(var(--w)*var(--sk,0));background:linear-gradient(to top right,transparent 49.6%,var(--c) 50%)}
+.bk.vl:not(.open) .f.back::before,.bk.hov:not(.open) .f.back::before,.stage.lean .bk:not(.open) .f.back::before{background:linear-gradient(to top left,transparent 49.6%,var(--c) 50%)}
 .stage *{pointer-events:none}
 .bk{position:relative;flex:none;width:var(--t);height:var(--h);margin-left:var(--ml,0px);transform-style:preserve-3d;transform:translateX(var(--dx,0px));transition:transform .5s var(--ease),z-index 0s .4s;outline:0}
 .box{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:0 100%;transform:translateY(var(--ty,0px)) translateZ(var(--tz,0px)) rotateY(var(--tr,0deg));transition:transform .5s var(--ease);animation:arrive .9s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms)}
@@ -78,7 +92,7 @@ button{cursor:pointer}
 .bk.hov{z-index:4000!important;transition:transform .5s var(--ease),z-index 0s}
 .bk.sel{--ty:var(--lift,-14px)}
 .bk{--tr:calc(var(--rr,0deg)*-1)}
-.bk.hov:not(.open):not(.away){--ty:var(--dh,0px);--tz:var(--pull,100px)}
+.bk.hov:not(.open):not(.away){--ty:var(--dh,0px);--tz:var(--pull,100px);--tr:calc(var(--rh,var(--rr,0deg))*-1)}
 .bk.sel.hov:not(.open):not(.away){--ty:calc(var(--lift,-14px) + var(--dh,0px))}
 .bk.open{z-index:5000!important;--ty:var(--do,0px);--tz:var(--pullo,44px);--tr:calc(var(--ry,76deg)*-1)}
 .bk.away{--tz:-240px}
@@ -88,7 +102,7 @@ button{cursor:pointer}
 .scroller.dragging{cursor:grabbing!important}
 .f{position:absolute;top:0;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:opacity .5s;overflow:hidden}
 .f.front,.f.back,.f.fore{visibility:hidden;transition:opacity .5s,visibility 0s .5s}
-.bk.open .f.front,.bk.open .f.back,.bk.open .f.fore{visibility:visible;transition:opacity .5s,visibility 0s}
+.bk.open .f.front,.bk.open .f.back,.bk.open .f.fore,.bk.hov .f.front,.bk.hov .f.back{visibility:visible;transition:opacity .5s,visibility 0s}
 .f.spine{left:0;width:100%;background:var(--c);background-size:var(--w) 100%;background-position:8% 0;color:var(--ink);
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--h)*.045) 0 calc(var(--h)*.035);border-radius:1.5px;
   box-shadow:0 1px 0 rgba(0,0,0,.28)}
@@ -123,8 +137,8 @@ button{cursor:pointer}
 .caption{position:relative;z-index:2;margin-top:-74px;min-height:116px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;transition:opacity .25s;padding:0 16px}
 .caption.swap{opacity:0}
 .cap-cat{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);min-height:1.5em}
-.cap-title{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0;text-wrap:balance;max-width:26ch}
-.cap-title.cjk{font-family:var(--cjk);font-weight:500;font-size:clamp(20px,2.6vw,27px)}
+.cap-title{font-family:var(--serif);font-weight:400;font-size:clamp(24px,calc(3.2vw/var(--u)),34px);line-height:1.1;margin:0;text-wrap:balance;max-width:26ch}
+.cap-title.cjk{font-family:var(--cjk);font-weight:500;font-size:clamp(20px,calc(2.6vw/var(--u)),27px)}
 .cap-title.hint{font-family:var(--ui);font-size:13.5px;color:var(--muted);letter-spacing:.01em;max-width:none}
 .cap-by{color:var(--muted);font-size:14px}
 .cap-go{margin-top:10px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);border-radius:999px;padding:7px 18px;font-size:13px;font-weight:600}
@@ -144,10 +158,10 @@ button{cursor:pointer}
 .detail.closing .side,.detail.closing .d-close,.detail.closing .backrow,.detail.closing .hint,.detail.closing .acts,.detail.closing .ground{animation:fadeout .2s both}
 .bk.gone,.bk.gone *{visibility:hidden!important}
 @keyframes fade{from{opacity:0}}
-.d-in{min-height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:center;max-width:1180px;margin:0 auto;
+.d-in{width:calc(100%/var(--u));min-height:calc(100%/var(--u));scale:var(--u);transform-origin:50% 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,calc(4vw/var(--u)),56px);align-items:center;max-width:clamp(1180px,calc(66vw/var(--u)),1600px);margin:0 auto;
   padding:max(64px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(32px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
-.d-close{position:fixed;top:max(16px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:5;border:1px solid var(--line);background:var(--glass2);border-radius:999px;padding:6px 14px;font-size:13px}
-.viewer{position:relative;height:min(640px,74vh);min-height:430px;display:grid;place-items:center;perspective:1800px;touch-action:none;user-select:none;-webkit-user-select:none}
+.d-close{position:fixed;top:max(16px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:5;border:1px solid var(--line);background:var(--glass2);border-radius:999px;padding:calc(6px*var(--u)) calc(14px*var(--u));font-size:calc(13px*var(--u))}
+.viewer{position:relative;height:min(900px,calc(74vh/var(--u)));min-height:430px;display:grid;place-items:center;perspective:1800px;touch-action:none;user-select:none;-webkit-user-select:none}
 /* Listen sits above the book, clear of its cover; its word is typed out */
 .acts{position:absolute;left:50%;top:max(20px,calc(50% - var(--H,450px)/2 - 54px));z-index:3;display:flex;gap:10px;transform:translate(-50%,-50%)}
 .acts button{display:inline-flex;align-items:center;height:34px;padding:0 14px;white-space:nowrap;border:1px solid var(--line);background:var(--glass2);color:var(--fg);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
@@ -209,8 +223,8 @@ button{cursor:pointer}
 
 .side{display:flex;flex-direction:column;gap:18px;min-width:0;padding-bottom:20px}
 .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
-.side h2{margin:6px 0 2px;font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.4vw,54px);line-height:1.02;text-wrap:balance}
-.side h2.cjk{font-family:var(--cjk);font-weight:700;font-size:clamp(28px,3.4vw,40px);line-height:1.25}
+.side h2{margin:6px 0 2px;font-family:var(--serif);font-weight:400;font-size:clamp(34px,calc(4.4vw/var(--u)),54px);line-height:1.02;text-wrap:balance}
+.side h2.cjk{font-family:var(--cjk);font-weight:700;font-size:clamp(28px,calc(3.4vw/var(--u)),40px);line-height:1.25}
 .side .by{color:var(--muted)}
 .side p{margin:0;max-width:52ch}
 .facts{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;margin:0;border-top:1px solid var(--line);max-width:560px}
@@ -236,7 +250,6 @@ button{cursor:pointer}
 .side .rd-q{font-family:var(--serif);font-size:19px;line-height:1.3;max-width:44ch}
 .cap-note{font-family:var(--serif);font-size:18px;line-height:1.3;max-width:72ch;margin-top:6px;text-wrap:balance}
 .caption.noted{min-height:176px}
-.tools .line{width:min(340px,100%);border-radius:999px;padding:8px 15px;font-size:13.5px}
 .inside{margin:-4px 0 0;padding:0;list-style:none;display:grid;gap:7px;max-width:52ch;font-size:14px;line-height:1.55;color:var(--muted)}
 .inside li{position:relative;padding-left:18px}
 .inside li::before{content:"";position:absolute;left:0;top:.78em;width:8px;height:1px;background:currentColor}
@@ -245,30 +258,101 @@ button{cursor:pointer}
 
 
 /* ───────── make a shelf ───────── */
-.scene h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,4.8vw,58px);line-height:1.03;letter-spacing:-.01em;margin:0;text-wrap:balance;max-width:17ch}
+.scene h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,calc(4.4vw/var(--u)),52px);line-height:1.03;letter-spacing:-.01em;margin:0;text-wrap:balance;max-width:17ch}
 .scene .sub{color:var(--muted);margin:10px 0 22px;max-width:56ch}
 #shelves .sub{margin-bottom:16px}
-.maker{border-radius:24px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.field label{font-size:12px;color:var(--muted)}
+.maker{border-radius:24px;padding:clamp(18px,calc(3vw/var(--u)),34px);display:grid;grid-template-columns:minmax(0,clamp(340px,27%,400px)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:clamp(18px,calc(3vw/var(--u)),44px);row-gap:16px;height:clamp(625px,calc(100vh/var(--u) - 310px),760px);height:clamp(625px,calc(100svh/var(--u) - 310px),760px)}
+.steps{grid-column:1/-1;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.steps .sarr{flex:none;width:clamp(16px,2.4vw,30px);height:1px;background:var(--line);position:relative;margin:0 6px 0 0;transition:background .3s}
+.steps .sarr::after{content:"";position:absolute;right:0;top:-3px;width:6px;height:6px;border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg);transition:border-color .3s}
+.steps .sarr.done{background:var(--fg)}.steps .sarr.done::after{border-color:var(--fg)}
+.steps button.done{color:var(--fg)}.steps button.done b{border-color:var(--fg)}
+.steps button{border:0;background:none;color:var(--muted);font-size:13px;padding:6px 12px 6px 6px;border-radius:999px;display:flex;align-items:center;gap:8px}
+.steps b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600;border:1px solid var(--line)}
+.steps button[aria-current="true"]{color:var(--fg);background:var(--glass2);box-shadow:0 0 0 1px var(--line)}
+.steps button[aria-current="true"] b{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.side2{display:grid;min-width:0;min-height:0}.side2>*{grid-area:1/1;min-width:0;min-height:0}
+.preview{display:grid;place-items:center;align-items:safe center;overflow-y:auto;scrollbar-width:thin;visibility:hidden;opacity:0;transition:opacity .3s}.preview .card{width:min(380px,100%);cursor:default}.preview .card:hover{transform:none;box-shadow:none}
+.maker[data-step="3"] .preview{visibility:visible;opacity:1}.maker[data-step="3"] .bench{visibility:hidden}
+.maker .saverow{grid-column:1/-1;margin-top:0}
+.cbio{font-size:14px;line-height:1.4;color:var(--fg)}.fbio{font-size:15px;margin-top:8px;max-width:64ch}
+.ctags{display:flex;gap:5px;flex-wrap:wrap}.ctags span{font-size:12px;border:1px solid var(--fg);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.ftags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}.ftags span{color:var(--fg);border:1px solid var(--fg);border-radius:999px;padding:1px 9px}
+#form.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+#form{min-height:0;padding-left:5px;margin-left:-5px;padding-top:4px;margin-top:-4px;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin-right:-10px;padding-right:10px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label,.field .lab{font-size:12px;color:var(--muted)}.field em{font-style:normal;font-size:11px;opacity:.8;margin-left:6px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:3px 10px;font-size:12px;transition:color .2s,border-color .2s}
+.chips button:hover{color:var(--fg)}
+.chips button[aria-pressed="true"]{border-color:var(--fg);color:var(--fg);background:var(--glass2)}
+.chips button[aria-pressed="true"]::before{content:"✓";font-size:10.5px;margin-right:5px}
 .in{width:100%;min-width:0;border:1px solid var(--line);background:var(--glass2);border-radius:12px;padding:10px 13px}
+/* the ring is drawn on the field itself, so the scrolling form can never cut it off */
+.in:focus-visible{outline:2px solid var(--accent);outline-offset:-1px;border-radius:12px}
+textarea.in{display:block;resize:none;line-height:1.4}
 .srow{display:flex;gap:8px}
 .btn{border:1px solid var(--fg);background:var(--fg);color:var(--bg);border-radius:999px;padding:9px 18px;font-weight:600;font-size:13.5px;white-space:nowrap}
 .btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
 .btn:disabled{opacity:.4;cursor:default}
-.results{display:flex;flex-direction:column;margin-top:4px}
-.res{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:10px 2px;width:100%}
-.res:hover .rt{text-decoration:underline;text-underline-offset:3px}
-.res i{flex:none;width:10px;height:34px;border-radius:1px;box-shadow:inset -2px 0 3px rgba(0,0,0,.2),0 0 0 1px var(--line)}
-.res .rt{display:block;font-weight:600;line-height:1.3}
-.res .ra{display:block;font-size:12.5px;color:var(--muted)}
-.res .add{margin-left:auto;font-size:12px;color:var(--muted);flex:none}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;margin-top:6px}
+.results>.note{grid-column:1/-1;margin-top:0}
+.res{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;border:0;background:transparent;padding:0;min-width:0}
+.res .cv{position:relative;display:block;width:100%;aspect-ratio:.66;margin-bottom:5px;background:var(--c) center/cover no-repeat;border-radius:2px 4px 4px 2px;box-shadow:0 8px 16px -8px rgba(0,0,0,.4),0 0 0 1px var(--line),inset 2px 0 2px rgba(255,255,255,.18);overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s}
+.res:hover .cv,.res:focus-visible .cv{transform:translateY(-4px);box-shadow:0 14px 22px -10px rgba(0,0,0,.45),0 0 0 1px var(--line),inset 2px 0 2px rgba(255,255,255,.18)}
+.res .rt{font-weight:600;font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.res .ra{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .add{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:600;line-height:1;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.res:hover .add,.res:focus-visible .add,.res.on .add{opacity:1;transform:none}
+.res.on .cv{box-shadow:0 0 0 2px var(--fg),0 8px 16px -8px rgba(0,0,0,.4)}
+.results>.plab{grid-column:1/-1;font-size:12px;color:var(--muted);margin-bottom:-6px}
 .note{font-size:12.5px;color:var(--muted);margin-top:10px}
 .note a{color:inherit}
 .linkbtn{border:0;background:none;padding:0;color:var(--fg);text-decoration:underline;text-underline-offset:3px;font-size:inherit}
-.bench{min-width:0;display:flex;flex-direction:column}
+.bench{min-width:0;min-height:0;display:flex;flex-direction:column}
 .bench .rail{--rt:66px;--rb:90px;flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.bench .rail:has(#draftEmpty:not([hidden])){justify-content:center}
 .empty{color:var(--muted);text-align:center;padding:70px 10px;font-size:14px}
+/* the same books, face out: rows of covers standing on plain shelves */
+.bench .rail[hidden],.faces[hidden]{display:none}
+.faces{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:0 6px}
+.fshelf{display:flex;justify-content:center;align-items:flex-end;gap:var(--g,14px);padding-top:14px;border-bottom:1px solid var(--line);box-shadow:0 16px 18px -18px rgba(0,0,0,.35)}
+.fshelf .cv{position:relative;flex:none;display:block;background:var(--c) center/cover no-repeat;border-radius:2px 4px 4px 2px;box-shadow:3px 0 8px -3px rgba(0,0,0,.35),0 0 0 1px var(--line),inset 2px 0 2px rgba(255,255,255,.18);overflow:hidden;transition:transform .3s var(--ease)}
+.fshelf .cv:hover{transform:translateY(-5px)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--glass2)}
+.seg button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:5px 14px;font-size:12.5px;transition:color .2s,background .2s}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.cx{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 8px;color:var(--fg);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx svg{flex:none;width:11px;height:11px}
+.cfoot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cedit{border:1px solid var(--line);background:var(--glass2);color:var(--fg);border-radius:999px;padding:4px 13px;font-size:12.5px}
+.cedit:hover{border-color:var(--fg)}
+/* every line about a reader says what it is: a small label, then the thing itself */
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 12px;align-items:baseline}
+.k{font:600 10px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.fleft .kv{margin-top:11px;gap:8px 14px}.kv .fbio,.kv .areas,.kv .ftags{margin-top:0}
+.circ{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.circ .k{margin-right:4px}
+.cchip{display:inline-flex;align-items:baseline;gap:7px;border:1px solid var(--line);background:var(--glass);color:var(--fg);border-radius:999px;padding:5px 13px;font-size:12.5px;white-space:nowrap;transition:border-color .2s,transform .2s}
+.cchip:hover{border-color:var(--fg);transform:translateY(-1px)}
+.cchip b{font-weight:600}.cchip span{color:var(--muted)}.cchip i{font:600 9px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.preview .cphoto{aspect-ratio:16/7}
+/* notes left on a shelf: the newest two, the rest a click away, and one field to leave your own */
+.fright{display:flex;flex-direction:column;align-items:flex-end;gap:14px;flex:none;max-width:100%}
+.fright.has{width:min(390px,36%)}
+.fnotes{display:flex;flex-direction:column;gap:7px;width:100%;text-align:left}.fnotes:empty{display:none}
+.fnotes>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fnote{font-size:13.5px;line-height:1.4;display:flex;gap:4px 8px;align-items:baseline;flex-wrap:wrap}
+.fnote .by,.fnmore{border:0;background:none;padding:0;color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.fnote .by:disabled{text-decoration:none;cursor:default}.fnmore{align-self:flex-start}
+.fnote .rm{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;padding:0 3px}.fnote .rm:hover{color:var(--fg)}
+.fnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fnin{flex:1;min-width:140px;border-radius:999px;padding:6px 14px;font-size:13px}
+.fnote .nx{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);text-decoration:none;white-space:nowrap}.fnote .nx:hover{color:var(--fg)}.fnote .nx svg{width:10px;height:10px;flex:none}
+.fnmsg{font-size:12px;color:var(--muted)}
+.chips .addc{border-style:dashed}
+.chips .addin{width:158px;padding:3px 11px;border-radius:999px;font-size:12px}
 .tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:38px;margin-top:8px}
 .saverow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
 .status{font-size:12.5px;color:var(--muted)}
@@ -289,19 +373,31 @@ button{cursor:pointer}
 .feat .caption{margin-top:-46px;min-height:64px}.caption.noted{min-height:150px}.cap-note{font-size:16px}
 .feat .cap-title{font-size:20px}
 .sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
-.pick{position:relative;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pick img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
-.pickbtn{flex:1;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:10px 13px;color:var(--muted);cursor:pointer;background:var(--glass2)}
-.pick.has .pickbtn{flex:none;border-style:solid;padding:5px 12px;font-size:12.5px;border-radius:999px;color:var(--fg)}
-.pickbtn:hover{color:var(--fg);border-color:var(--fg)}
-.pick:focus-within .pickbtn{outline:2px solid var(--accent);outline-offset:3px}
-.pickrm{border:0;background:none;color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:5px 4px}
-.cphoto{position:relative;margin:-14px -14px 2px;aspect-ratio:4/3;overflow:hidden;border-radius:17px 17px 0 0;background:var(--line)}
+.pick{position:relative}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;aspect-ratio:5/4;border:1.5px dashed var(--line);border-radius:16px;background:var(--glass2);color:var(--muted);cursor:pointer;text-align:center;padding:16px;transition:border-color .2s,background .2s}
+.drop svg{width:26px;height:26px;margin-bottom:6px;color:var(--fg)}
+.drop b{font-weight:600;font-size:14.5px;color:var(--fg)}.drop span{font-size:12.5px}
+.drop:hover,.pick.over .drop{border-color:var(--fg)}
+.pick.has .drop{display:none}
+.shot{position:relative;display:none}.pick.has .shot{display:block}
+.shot img{width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:16px;border:1px solid var(--line);display:block}
+.pick.over .shot img{opacity:.6}
+.pickbtn{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(255,255,255,.94);color:#1c1c1c;border-radius:10px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.pickrm{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(20,20,20,.55);color:#fff;font-size:17px;line-height:1;display:grid;place-items:center;padding:0}
+.pickrm:hover{background:rgba(20,20,20,.8)}
+.pick:focus-within .drop,.pick.has:focus-within .pickbtn{outline:2px solid var(--accent);outline-offset:2px}
+.cphoto{position:relative;margin:-18px -18px 2px;aspect-ratio:16/10;overflow:hidden;border-radius:17px 17px 0 0;background:var(--line)}
 .cphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.cphoto.fake{display:flex;flex-direction:column;background:linear-gradient(180deg,#c99a63,#b98651)}
+.cphoto.fake.fk1{background:linear-gradient(180deg,#f1eee8,#e2ddd3)}
+.cphoto.fake.fk2{background:linear-gradient(180deg,#4a382b,#35271d)}
+.fkrow{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:4.5%;padding:5% 6% 0;border-bottom:9px solid rgba(0,0,0,.2);box-shadow:inset 0 -14px 16px -12px rgba(0,0,0,.4)}
+.fk1 .fkrow{border-bottom-color:rgba(0,0,0,.09)}
+.fkrow i{position:relative;display:block;height:92%;aspect-ratio:.66;--w:60px;background:var(--c) center/cover no-repeat;border-radius:1px 2px 2px 1px;box-shadow:2px 3px 6px rgba(0,0,0,.35),inset 2px 0 2px rgba(255,255,255,.18);overflow:hidden;font-style:normal}
 .fthumb{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none;border:1px solid var(--line)}
 .fleft{display:flex;gap:16px;align-items:flex-start;min-width:0}
 /* a card that asks for a follow, a minute after the page opens; always dark, whatever the theme */
-.xcard{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:55;width:min(344px,calc(100vw - 32px));box-sizing:border-box;
+.xcard{scale:var(--u);transform-origin:100% 100%;position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:55;width:min(344px,calc(100vw - 32px));box-sizing:border-box;
   background:#16191d;color:#f5f6f7;border-radius:18px;padding:18px 18px 16px;font-family:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;
   box-shadow:0 28px 56px -24px rgba(10,16,24,.55),0 2px 6px rgba(10,16,24,.12);opacity:0;transform:translateY(18px);transition:opacity .45s,transform .6s var(--ease)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .xcard{background:#22262c;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 28px 56px -24px rgba(0,0,0,.8)}}
@@ -320,25 +416,34 @@ button{cursor:pointer}
 .xclose svg{width:11px;height:11px}
 .xclose:hover{color:#f5f6f7}
 .xgo:focus-visible,.xclose:focus-visible{outline:2px solid #9cc3e6;outline-offset:3px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:12px;margin-top:6px}
-.card{text-align:left;border:1px solid var(--line);background:var(--glass);border-radius:18px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:9px;min-width:0;
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:6px}
+.card{text-align:left;border:1px solid var(--line);background:var(--glass);border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:11px;min-width:0;
   transition:transform .25s var(--ease),border-color .2s,box-shadow .25s}
 .card:hover{transform:translateY(-3px);box-shadow:0 18px 30px -22px var(--shadow)}
 .card[aria-pressed="true"]{border-color:var(--fg)}
+.cards .card{cursor:pointer}
+/* no lift under the pointer here: moving a card resamples its covers and they blur for a moment */
+.cards .card:hover{transform:none}
 .chead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;min-height:44px}
-.cname{font-family:var(--serif);font-size:21px;line-height:1.12;overflow-wrap:anywhere}
+.cname{font-family:var(--serif);font-size:25px;line-height:1.12;overflow-wrap:anywhere}
 .card .badge{display:inline-block;margin-top:6px}
 .card .ring{width:44px;height:44px;font-size:11px}
-.cphoto .ring{position:absolute;top:10px;right:10px;width:48px;height:48px;font-size:12px;background-color:var(--bg);box-shadow:0 8px 18px -8px rgba(0,0,0,.55)}
-.mini{display:flex;align-items:flex-end;gap:2px;height:46px;overflow:hidden}
+.cphoto .ring{position:absolute;top:12px;right:12px;width:52px;height:52px;font-size:12px;background-color:var(--bg);box-shadow:0 8px 18px -8px rgba(0,0,0,.55)}
+.mini{display:flex;align-items:flex-end;gap:2px;height:66px;overflow:hidden}
 .mini i{flex:0 0 auto;border-radius:1.5px 1.5px 0 0;box-shadow:inset -2px 0 2px rgba(0,0,0,.18),0 0 0 .5px var(--line)}
-.cmeta{font-size:12.5px;color:var(--muted);line-height:1.45}
+.cmeta{font-size:13.5px;color:var(--muted);line-height:1.45}
 
 @media (max-width:820px){
   .d-in{grid-template-columns:1fr;align-items:start}
   .viewer{height:min(480px,58vh);min-height:380px}
-  .maker{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .maker{grid-template-columns:1fr;grid-template-rows:none;height:auto}
+  .side2{min-height:300px}
+  #form{overflow:visible;margin-right:0;padding-right:0;-webkit-mask-image:none!important;mask-image:none!important}
 }
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+@media (max-width:560px){.fhead{flex-wrap:wrap}.fleft{flex-wrap:wrap}.fleft .kv{grid-template-columns:1fr;gap:3px}.fright,.fright.has{width:100%;align-items:flex-start}.fleft .kv .k{margin-top:7px}}
+@media (max-width:560px){.steps{gap:2px;flex-wrap:nowrap}.steps button{padding:6px 8px 6px 4px;gap:6px;font-size:12.5px;white-space:nowrap}.steps .sarr{width:10px;margin-right:2px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
 <script src="config.js"></script>
@@ -346,7 +451,7 @@ button{cursor:pointer}
 </head>
 <body>
 <header class="bar" id="bar">
-  <nav aria-label="Sections"><button type="button" data-go="0">Shelf</button><button type="button" data-go="1">Yours</button><button type="button" data-go="2">Readers</button></nav>
+  <nav aria-label="Sections"><button type="button" data-go="1">Find your circle</button><button type="button" data-go="2">Readers</button></nav>
 </header>
 <main id="main">
   <section class="scene shelfsec" id="top" aria-label="Stephy's shelf">
@@ -361,35 +466,54 @@ button{cursor:pointer}
 
   <section class="scene" id="make" aria-labelledby="h-make">
     <div class="sc-in wrap">
-      <h2 id="h-make">Bring the ones that made you.</h2>
-      <p class="sub">Find them, then arrange the row until it looks like you.</p>
-      <div class="maker glass">
-        <form id="form" autocomplete="off">
-          <div class="field"><label for="f-name">Your name</label><input class="in" id="f-name" maxlength="40" placeholder="Name or nickname" required></div>
-          <div class="field"><label for="f-link">Your link</label><input class="in" id="f-link" maxlength="120" placeholder="x.com/you, or any page. Optional." inputmode="url"></div>
-          <div class="field"><label for="f-photo">Your shelf, in a photo</label>
-            <div class="pick" id="pick"><img id="pickImg" alt="" hidden><input type="file" id="f-photo" class="sr" accept="image/*"><label class="pickbtn" for="f-photo" id="pickLabel">Add a photo</label><button type="button" class="pickrm" id="pickRm" hidden>Remove</button></div>
+      <h2 id="h-make">Start with your shelf.</h2>
+      <p class="sub" id="makeSub">A photo of the real thing, however messy.</p>
+      <div class="maker glass" id="maker" data-step="1">
+        <div class="steps" id="steps"><button type="button" data-step="1"><b>1</b>Your shelf</button><i class="sarr" aria-hidden="true"></i><button type="button" data-step="2"><b>2</b>Your books</button><i class="sarr" aria-hidden="true"></i><button type="button" data-step="3"><b>3</b>You</button></div>
+        <form id="form" autocomplete="off" novalidate>
+          <div class="pane" data-pane="1">
+            <div class="pick" id="pick"><input type="file" id="f-photo" class="sr" accept="image/*" aria-label="A photo of your shelf">
+              <label class="drop" for="f-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></svg><b>Upload a photo of your shelf</b><span>or drop it here</span></label>
+              <div class="shot"><img id="pickImg" alt="Your shelf" hidden><label class="pickbtn" for="f-photo">Choose a different photo</label><button type="button" class="pickrm" id="pickRm" aria-label="Remove the photo">×</button></div>
+            </div>
           </div>
-          <div class="field"><label for="f-q">Find a book</label>
-            <div class="srow"><input class="in" id="f-q" maxlength="100" placeholder="Title, author or topic"><button type="button" class="btn" id="f-search">Search</button></div>
+          <div class="pane" data-pane="2" hidden>
+            <div class="field"><label for="f-q">Find a book</label>
+              <div class="srow"><input class="in" id="f-q" maxlength="100" placeholder="Title, author or topic"><button type="button" class="btn" id="f-search">Search</button></div>
+            </div>
+            <div class="results" id="results"></div>
+            <div class="note" id="searchNote"></div>
           </div>
-          <div class="results" id="results"></div>
-          <div class="note" id="searchNote"></div>
+          <div class="pane" data-pane="3" hidden>
+            <div class="frow">
+              <div class="field"><label for="f-name">Your name</label><input class="in" id="f-name" maxlength="40" placeholder="Name or nickname"></div>
+              <div class="field"><label for="f-link">X handle<em>optional</em></label><input class="in" id="f-link" maxlength="120" placeholder="@you, or any link" inputmode="url"></div>
+            </div>
+            <div class="field"><label for="f-bio">A little about you<em>optional</em></label><textarea class="in" id="f-bio" maxlength="120" rows="2" placeholder="What you can't stop reading about"></textarea></div>
+            <div class="field"><span class="lab" id="l-areas">What you read<em>from your books, tap to change</em></span><div class="chips" id="f-areas" role="group" aria-labelledby="l-areas"></div></div>
+            <div class="field"><label for="f-topics">I'd love to talk about<em>optional</em></label><input class="in" id="f-topics" maxlength="90" placeholder="startups, history, cats"></div>
+          </div>
         </form>
-        <div class="bench">
-          <div class="rail"><div class="floor" id="draftFloor"></div><div class="scroller" id="draftScroll"><div class="plinth" id="draftPlinth"><div class="stage" id="draftStage"></div></div><div class="empty" id="draftEmpty">Your books will stand here.</div></div></div>
-          <div class="tools" id="tools"></div>
-          <div class="saverow"><button type="submit" form="form" class="btn" id="f-save">Save shelf</button><button type="button" class="btn ghost" id="f-clear">Clear</button><span class="status" id="status" role="status"></span></div>
+        <div class="side2">
+          <div class="bench">
+            <div class="rail"><div class="floor" id="draftFloor"></div><div class="scroller" id="draftScroll"><div class="plinth" id="draftPlinth"><div class="stage" id="draftStage"></div></div><div class="empty" id="draftEmpty">Your books will stand here.</div></div></div>
+            <div class="faces" id="faces" hidden></div>
+            <div class="tools" id="tools"></div>
+          </div>
+          <div class="preview" id="preview" aria-label="Your card"></div>
         </div>
+        <div class="saverow"><button type="button" class="btn ghost" id="f-back" hidden>Back</button><button type="button" class="btn" id="f-next">Add my books →</button><button type="submit" form="form" class="btn" id="f-save" hidden>Find my circle →</button><span class="status" id="status" role="status"></span></div>
       </div>
     </div>
   </section>
 
   <section class="scene" id="shelves" aria-labelledby="h-shelves">
     <div class="sc-in wrap">
-      <h2 id="h-shelves">Find the people who underlined the same line.</h2>
-      <p class="sub" id="shelvesSub"></p>
-      <div class="feat" id="feat"></div>
+      <div class="lead">
+        <h2 id="h-shelves">Find the people who underlined the same line.</h2>
+        <p class="sub" id="shelvesSub"></p>
+        <div class="feat" id="feat"></div>
+      </div>
       <div class="cards" id="cards"></div>
     </div>
   </section>
@@ -400,7 +524,7 @@ button{cursor:pointer}
   <div class="xwho"><img class="xav" alt="" width="40" height="40" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQEBAQFBQQFBwsHBwYGBw4KCggLEA4RERAOEA8SFBoWEhMYEw8QFh8XGBsbHR0dERYgIh8cIhocHRz/2wBDAQUFBQcGBw0HBw0cEhASHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBz/wAARCACQAJADASIAAhEBAxEB/8QAHQAAAgMBAQEBAQAAAAAAAAAABgcDBQgEAgEACf/EAD4QAAEDAgQEAwYFBAAEBwAAAAECAwQFEQAGEiEHEzFBIlFhFDJxgZGhCBUjQsEWUmLRM0NysSRTgpKys/D/xAAaAQADAQEBAQAAAAAAAAAAAAADBAUCAQYA/8QALBEAAgIBAwMDAwQDAQAAAAAAAQIAAxEEEiETMUEiUWEFcbEUMkKhIzOBkf/aAAwDAQACEQMRAD8AY8ii0SBPgxKaiDAlyIpaW2hsKdQm1wq1jovvdR3Fx3xFmqp5O4fU9EiZKiJSwQCwAlbzyz+3RYlSRck7g7dcZtrPHqozJNW/p6S1SPzFwFUoMLck8tKQAjWdh3JsO/phdioS3nUc2vyBrPicLKlEevmcZawDsJtaye8d+b/xCQZTL0PLeVIriXNlTak0nUR/i2kbD4nAZP48Zwn1ByVHjUeGB4W2GKY2pLQtbbUCfngMaelB39PMskj+7kODEaKnI5xSMyTUOJ21BtY/nA97HzC7EHifBVqi6tTn5bBWpZJJVASSSfljvbrOYFsIabokFTbdyCmjIUfrpx4VN5abqzjLJPUJae/3iRitPIGlGb6klPTwh4D/AOWMjMIce0sIdWzuw829Ey6G3GzdKk0FO3r/AMPFhEzBxMjTDKjUmS0+bJKm6IgD6cu2K9VaZXpSc+V11eqxs09YD0u5iJEmnPrd5+da0iyxpJYcVdO9yf1OvS2N7gPJmNme4EMIuduL6nW3FU6U+lu/6b1FbUkg9bjlj/vg+yrxJqEYPR8z5ClNLcWbPwIwCUItsjlOA7X32O+EpFRRZGrmZqrR8iI3X6uYnZpmXlKtKrlYXcbaGEXJ+a8cN2PM6NOD/Ga3hKpWbKCyfyukredcb0U9aBqX6FAFwoX93pfcHADmHhTR8ytrdoVINMlxiVOwio73JFk6uwwiEQ8twHUPt1OuoebVqS4hltKk26EELuDhg5e41zYU5hup5hzDNiAFIcdjsuKbURbUe6h5i+OG5X4aZ/TPXyklY4au0+NKeqEXkQlLCUrLYFz0G/2xc0ylqizIJLyFtsDQ20W0gWHmLb/PDFp06ZxDgsVCA5DkR9XLdfaJaCLX1amFJ2J226EEdLY4qrQF0aWh9qO7HZbWgusSTrG4uFJUOqSbjfe+BW0Mo3oeJqu9Sem45jIjZZpjjLSzT4ySUglPJTsbfDFi3linJbNoEW3qyn/WKDKWczW6iuK+20jWkqaWkkAkdRY9flhjR20r0bEgG+2MB9wyJ1lKnmU/9LU5tuP/AOBhgk2uWE7/AGxXT8mwGqNPcRS6US1EcIUrSSAQog7juDt64PpUUFuAbEXlJSNvQnpiOoxHzQ6goQ9IEB0L1ttpCv01EdB2NhYbb4yqktNdTCz+T9fyjXsnVIQ6w3HhPHxIClDQ4PNJAsRieCX0C4fpq1HoXBqI+G2N7V7ItIzZTG6dW4LEqK42ClR3KFW2UhXY+oxmnPH4eq/lsuVHLzn5tRQCvlojgyWgOoKf3AeY39MUbKj3WJU3IeG7xYkT0qbJfpqErTqHhAuPPpidLMl0pVzKLe1tXJTc/E6d8d/KdtTUrbJuhKFJVGAPvqBG52xO228VrbSx7qiLCIk23+OFNxEoBAe84m2p51JTJy+kKTa62m9vhdGxw/vw3ZcyZm2TUKJm+mUWpVogvwTGWkLeQB4kaQALjqPO58sKeDDfcsOUzq8lUsrP2wVZeZqVCrEOqQXoUOTEcDjclyjOI5RHfV0A/jBEtweYK2kEcGazqfAjIVOiMOKoEBpo7JHsillN97HxDAs/wv4bU95HOiUlhS90hympBVbc21Ob4W+fPxYZoiQjR24dKekuqCV1BsBDaUm1i2lSrk9dzYYTVWzSvN4krtJnzg5pZX7KqXov7xW4NlW7JAI+ODNbjxFFpJPfE2rQ+HWRFlltii0pxDlglX5YjSQe99R2x38RMi0CjZAzQ5AotJp8qNBW4zUEx0o5S7e9sDa3zxglvNVey89BiUpWY4DcJS3HJrUdxl55ZOwCVHQhI8rYNk/i6zKmDUqPmB6RMp8pAZQzIiNlaU7XC3LeIn/pN8ZNmfEItJUg5g7LqFUfWtt7O0F1KtilCVm/0bGIlypykhCs2qsOgQ24f4GCyiZjpGaIi5VL1lbZs6wimsrW0T52HT1x4lLd5pSl2YnvZNIb6YnvuJ4ErrsA5IlBSMy1ugT0y4Wb3w5YpUhyO44hY8ik7HGrMi57oGZo6ZjAlupTACZ0V9gubpXZamwfEoJJBIT2PmMZkclNsL5qn6ihSep9iaRg2p+aKfKykqO3CnM12jhTzExNozxKlXC7g+MJNrp+GGNO7rkHtE9ZXU4BHf4jBr1Jbp735nR1iRTVvKbRITdaWNgTY9QDc2v5YYXC9+RKpK3Hyoslw8tSutu+ALJvEsZqpr0BxajVFgSXFssJSh5B28QG1+xBsehHTB3kVb7C6ohSk+yofCWm0iwSqw1WHYX++OW1JkWp2PiBS1+anHI8xmzChH5WSoJQJaTdRt+xWPtafQ1QamkSVuaIz1iXUHmAoVufQY8NRINYiojz2EPtagoIXe2odDiOt5OoLdAqSkUuOlQiukWvsdB9cdrDZyJhiOxmUuHfGCj1ZtpqHOQxIsNdOmm2o+aDexPw+mHnSJUKpstICTHeN1FCiLX8wR1xjutKhZZioen5HgMDbR+uyVKNr7AC98W9A4u15mnvzIdDk/lcPTzQqUkBCSbbC2+GEtKj3EG9SsfYxx8U+EULMrgqUFTdKrDBClqDSVNyAN7KFtjf9w8974zDOEqhVWVEnFDD7birocYaN99rG24xqxziZ7DTimbBfeZNhdKSSi48/LC7ESl5kzw241F58bkupUiQzcIXceYtjLor8jiFrtevg8iKGDKbde1+0salECyorVhim4mVhcT2aiRnEl4hL0tSGUtpQki6Ukg77b2+GNk5UoeXaVKckyqNEMdCLKHITcXIAP3xhDivmhjNnEfMtWjRExIq5CmWmUi2lDfgST6kJufjjKU4OczT6ncMYljBqP57Ch0aEw01HLmmXIWhKnFDy1WuPgDhmZZoi8pLW8mlJkMlB0ncqAt2Hnhd8GMvqqM4SHblltewPS+NSspbKN0i5HlhfUWFW2LG9LQGTe8zRmGbKMla0U12MNRsNZ04FqpU5b8ZyNMihaFC1lixHwONVVml01qO7ImBpDCR4lKtgMRlek1ZIXHiuNsE+6/YJUPNPcfPbGFsxyRDPST6VaIPhWubTs7Q2YLSZTcm7Tsd9WhKkEb3UdhbqD6Y0ZWqImPYxoyVNrFwRFQbfMKsflgZrnCx/KU6FmSnJX7GlQ5yE7Fu/Qkdhhi5NrFQZrtJbCFNwKoXWDFUboLqBrBQexUnmDyukY079VhjzB119CtiRkj8QCGWH5l0LjI5Z97UylIH3xoODlWBm3KkuTUJFLbrryGo6EwVJKwklIBUASAtQSR6b4SfGTJmZn8wrXGqMgUioKL0FlxakISm9tGroVApuRiw4Qyq+vPMWFV0Rm3YzbkgpjoAQopAsojp3Pp1wVEKNtJz8Re63qVhwuMc5hhWMi1zIrcip0mmtsMw21IT+oCZhvbmL3NiTa1gLDDEyrIWyzL5ikl0u3cF972G9u17HFJnPPKWW00+a04+XlIKkRGdKWY6XUFbjikjZA6XPc4paJJdGc5IU6rluMaVNabK1DcFXmbH743YuyvB8mLVsbHyPAj7o88JUg3FvjghrEgO5dqm9rRHv/rVhTQZrjDoBWnSDsE7/XBQ/Wkmh1FLltSojwATex/TVgKOVMI6bu0wlmVqqZhrTq5CLR0LAYS6q6QhPQjp1HzxY+zVaFlmpRFutJYebLpBbA1jV2Plgyr0ZEUQXDUaYzGCElttlxolrc+G43uLdfXHbeHPy9UQKhFdLURTdi+i5uCdgT6dsBNvAAhxVySY1WaYG4zRKQToSb29MSKaCVHt8MQZ4W9By4JkZxSHG46FpsogE2HW2E//AFpOmV1yne06dLwbUUqVffyw7WWYExF8KcR2hlT8Gc2hOta2wAkC9/EMfzpzXBqEDNuYYlUSE1BEx4vgCw1aiSR6b3xu+t0fPVWdorOTZzMZ51JDwc03XtfqoW6A4Sn4gODGcKbGbzlX24xloCY81TGnU6kmyHLI22Gxv5DDSBdmfMAzsGx4g1wRfQimlAA1hRvh5IX4Um+MvcOqrIpM56E0E89wjl6/dF+/ywy3MzIpc9tjVPqM91WlTjafAg9wOwt5Yl31NvOJe0ly9MA+IX5sYVcypJLjMdJU0z2KrXufM4HMp02s1ytCXV5pEIOp5TDBKUlH+Q/3g0gOmrRSxISOc14kn+4Y7GShjSENFIBtcJsL4BuwI2E3MMRlzF02fCdhqSj2ZSOXv/ba2ElPqIoOfssZcLC1MRZBqC3gLAtlJbBSfMFVzg1RJQ6AnUeZ5YrlU+HOzdQ5MxOpSI8qMnzVdKVBP1Scd04U2CY1oIrOIc1alfnC33F8x92IyXGmNelKySSpQ/yFrgdySMeshZIfYrUrMb8dbLH5e4wgujSoudSLfDDLoeW2pDL06VZlTupKWQNgL9vpgkapIU2WWrvIDBJQokXutQ28r4eqxZYGIxiR7Xauo1A5z/Uznmqkx383ZYU9NdaZqUhVPfaB8DiSkupBt31Ngb7b74jhBincQ5lNbkB68VKkuqVqUs6UlXz3w28ycO1S67FqE2fFQxS5CnoMJpF1qRy1pBVf9w136HpucZWz/PqVEzo63AQta4rLSFPlJJJDYuL3G+C6sjpggeYDSKeoVJ8TQKHg2rZd1HbSB1x0yqgWaPPCljUYzu3/AKFYVmRc1ioUIqrNQ9nkIcUS24rQSjYg9enXvjozJnUMxJLURReQWHNQSQAoFB/d/rCO4YzHumc4jceoNCirS3/TlMKQhJv7Kne49E4536bQEtrLeXKUp0DwhUcAX/8AbiHhfm2fXaXLeny2paW+WWXIyRZSSLHYb3uO+FzxY4kZxy1WZYos9RZZkLu2W9aEJSBYHw9yT3wNTuGRxD3Ump+mcH7f+y4zVQc41L2lUudQUUqpMhpLSEuN+zJTexCldSb+Q6Y58kcM8lxnlSq/XZz1WbUhGuKxZBSlI0lVgoajv08sfs/xzxc4SwJjM1yM84WpJ0OaCFaSFI9dze3e2DHg1T5CeH5ZmPNtTI+hDkhyyklSWSkKue2wPpihpTvO3OJL1Y6dZt25x8w7oVPpcepUKTSX33o/tLkfU8gpOzR7EA4I83UaJXGHIc1lLsZ2M6FIULg2GM5/h3zXU6jmmdRH5U2fTYkxMhqZJWVhTikLQsIUdyg2SRht8ZKoKfLy7olFDyFuOcpCyCqwFrgdR1GGWATBgVBfiZD40fh7n8MJkGtUdxUmlPKuyu3iaNr8tXy6HvbEuS4cOXC9rbRZT6itxJNyF9xjdM6FAz3lNCEaFNPJS41cbNuJ3AI9DscAUvgllydClVKBGXSKm62VOtMH9EOgbnR2v6WwG9OovHeM6S7o2ertM9yAulrTLaSVEDZA7nFbOzGww85JcSsuKACWQu+/kB54ua1EdAeiuvBpxu4DzfiR8fT54D6fldtmaXpElclR3uq1z/8AvTEggqfVPS1NW/OeJc5cEyW+9VZalIU6QlpoHwtoHkPMm9zixqjzqZMB5kkPRn0vJt3sbEfMXHzxZx0J5AJslCR8gMVEo851arbHYegxkuFYETNle8EeJoP+ovbojUhh7Uw6jWggW64P6S4HhQjqWObG1Ksr3iATv57knGdsr1jm08NA7m6VD+1z/Shv8QcPqjFIgUaStL7RiIt+krUkp6EEEXt328sVaCnceZ5zUK4O0+J05nCC9JUpN1JiPhKu6ToSdj2xi7iCX6txBqjchx9BS22EkLICgEgXtba+Nc5wniRz1Mp5shLV0NpOoJsfFcja5FtsZI4nTp0HPVYcTTlaH1Icvf3jpA3226X+ePtUf8WJzS/7c/Epv6XiLCw85IVqsSA4Rf0xHLgRE0Z5otLQ2hpxOlC1C+x7XxXP5weUAlyE4lw7gtEKJHwNsd9DaqWZIlRQiO9HjssLKpEgbX0nw7Hr3xMCkyoSO5lxlquOZGrEX2aefbG44vSkJto0KKVKcWrbfbwj43GLtzMFNn06ZlmmvKlSQlTy20DUS44orKlq6AAbbnpbAjAZzEl1nMMtrKrkyYyiSpya06ooDiVKCblVh/w7W+GO6o5s4gkGS3SMtfl8kBxmTGjEtPpIFyLK7G437g4oDSl3wBmJPrxXX7fM7eGmUK681+YKiqTF0qbafW6AkNpKj7t79RtthxRaUYsBTRdblRJw5+hslSCCLbj1/nCYRxMz3SZJpHIy0VoJAX7O7bTpCgbXtYhWCrLPHCqUuPXWM0UaNNdphaYjIhFTCVFTS3PEFXNrIttg+jouWwmzgfEBrdVS1KrVyTg/EZ3DWjwKRmKnJgxuXI5yQ67qN9Kgo29fdA9MWfFisU1ee4NOeW2mQlhBW4sgBKblVrnoTYfI4TWT+NGb85ipyaWIdCbhhh1EWJF1qWC4NQUtXiPhuNrXwxpOZaZmOdMmy2m4VXlBIUZDaV20iyRpPQbdMb1NtVWBjuJzS6e/UEk8RqZDnNRcqznEyWEkyHizqWNJNhb746cr5kFVixZLjiSZziorw020vovcW/yT/wBvXGf8yt5sjtB2E61OhgFS1RXAhSB/0Hf6XwNu53XWsrBhiuTaa9EWX0uxz4VLSP3jqOlr9RhJNVyMjiU7PppKEqcmEeYcs/0Bxfgv5glsjLctIdccSSEhIO2oH9wIt3uCPLARxTztQa7m4ScnsCNBDQQ4OUEJccBN1hPa4I+mFvMlTqtIMqW6/MWsXK1rKlffHLF0Nv3uUnyItjl9wcYxMabTGpgcw+pdYlSVBEhZNugAsMXIIWXDgapTgcUlQIOLpmSLv320qH/bEorzLe70yyoVTVS6qhZ8TKyA4k9/X441JlXM1NmU2M2srT4Lauve+MlQFJk1SIynfW4lPzJxoWlU6mUKmtvz5qW0C/7rd8HSx6j6YldRXcPUOYZV6VAYXDitPtOSH3QWmdQSt2xFzbuB1OMz8WcuZon56nyKZRKhMYWG/wBdDJKVeEXscHtYzxCq/E3ILNMTdpl2UFOK/cOXh0t1mK2nxuAnDbXh02njPMnJpmqsLDnHEwxLyJm6bJRriMU1TZIQiQkpUr7b4Nct5en5ao9Y9vlIfS9HVYNgnxBKt9xjTdck0yWyoLLbiCN0qF8JfNkeNEZniM8eUphwpQP2+E7YCjLu2w9lb7N/iZ44pV5hKVZO9llKlGlU91DiNAQnS2pe+ojY6vjti04LV/8ANeG1RokhWpVLk62gezbovb5KSfrgC/EeEI4oraZbXrjwITZQU7kpRb6YHsjZ2eyU7VnkRG5KJTKUFl0kJ94EE2323xb077PXPPa2vcNsPOID7782ieyw5kl+QzzG1QUKW6HWrIGrT+3YbHbfF0qmZszBHrFWrTkmkvSnY8l4haec6lpKgo6Rexsb226HBxlHi41mfh4+0KVBhVSnLsoRG+WlxtW6VEDckbg/XA3SKpLqE1yozCXIULxKbJslxZ91Hz7+gxu3UFfV4gKay7LWBzGBGpsnIoCsuPVKsPe6/Mk2cUpF7p0oA8O3xOP03PckPMyK/QyYwBBU9FUgg7WJcIG252v2wGys4VmXOS8l8NKGyEM+ED6dfnj2vOFWluuxJcuU6hSdDiNZ0WI3BB2xCvsNjl38z2ekpWusInYQhrmZWKrHbegQfZIyPfDTpOpPna9sD6aUiP8AmcxIC4DjIdWgH3lHw7D1uDirbnxYDpjQV3acSdTZ6IJ8sV9JmIl53RRp9QUzSItOMsoJ2KkkgC/zH0wJeTxG9wBAJ78e85IAdpmhlYKmxshY3IHkcXXKZlJCyhJI62GJlQ0uM2O4I648RWi24m/X3VeuNEgxZUKnBlhFgttNhTSQFemJBGUdWs7KIJxLFOnw267jHUtJUUp6X64HiGJxIYkcNEOJPivcEdvLF/Gi1StctDaXXkX0gk+EYqxa2kYYXDd9N5MVXUELT/OONgczIJlNJpRovEjh9BuC6GZbyyO5Kbfxg2rc2VH1BCyMDNZd9o475YavcRqVIcPpckYts4VVmCUhSgFLNgPPGLT+37TlK8t94JVHME8qU1zSD3scDsip+yplvS5BDSozqCVqsLlJtufXFjPAW9rHfrbAVxEBRlGrKuNmr/cY7WfWs5qAekx+IvPxD5Zp1B4psRIiVJjOwYzygp1Sje5B8SiT288KhxCmkKK02bdUpDZvvsdtutvjhy8dkqqfE9oqQ66pdLa0EIKrEE79DsMKKqkN06kpRa5UtZ3J3KvUAdAOl8Xqv2ATzN/JML+G9VVDqJZKrNzGVMqHmeo+4wznC9GiM08EpCDzFD/NXW/wFhhY8LaOqpV4SVgiFSx7S8odDb3E/M/YHDUQsypZWvdS1alH1wtrLcemM/SdMSeqfsJa5Wy3KqNTabDqUggrUoi+lI74Ls2PQaXTTDjoQjSmxIA1KPmT3OO3JiERKLPqKrBTrnKQf8Ujf7n7YWmb6zz5D7ql+BFwMSslzPScIvEXUqpyGc1tpZStxpCCp7SLhCdvEfIXI+uLKmuwZfFEuTjeExBbU6AeoC7/AMYZ3BjKUZNDrWYK9DdcRmJtdPgoCLlaSDYjyBWAb+ScZ1rcJOUs7y1v1GQ/PiPlDxZQkNEJNikX3I7b4rNo9iBvcSHX9Q32kD+Lfjv/AHNETZapj65LEQssyjzmkKNtKFbjb4YjYj6CSo3WdyceZ2Z0To9JqNQLMAVVBTBbcNgW0AAD473x1MpW4QAnVsSSncWGJZyJdZRuOPzmSpGhpS7bo8Qx7ZlIeusWN9hbcWxIkaUdsVhkDnqSLWBxndxmZ2cy5ZspV8E2V5YgVVlwmyVgoPz6YFo6wlIJIGBLNXF+g5VCmkv+2zk9GI5CtJ9VdBjqq9hwBMu6VDLnEYjtaQOO63FKGmNRCL3/ALlYquINZcmzILiD4C+Gx67Ek/bCGonFKVK4jNVepqbahTCITqU/8oEApJPex2Pzw4cyvJXmGlQARZpCpCvifCP5x3U1MjAH2mNFalisV94QICtCQTfYYFOJx5OSasT3bCfqoYL2fF9MB3FhtTuS5TSHGkKdcQnU6sIT1v1PwwKjmxR8wmsG2hz8Gd+bqUKnm2m1eG6ypiPBcYKbkkqURb7DCnruSnKnm+g0BlKA1Gi83luEqSEBZJHnv/ONGPuwEITqcghJSNtSAenxwq2qzFTxTzNUFPM8unU5qM14xbUog7ffHp+nXUmczyAay2zaB3k79IgZQpzlMp6QlUp4yHyBa3ZKR6Afzjmpy76lHoMVc6qtzpalqkNlSjv4x/vHbHkMtxFq57N7f3j/AHiBcxYknzPV6WtUGB2ELqhXlQsuwYDS7KKCtdvNRJ/nAnlvLEjiRnGn5dYUpEZxXMmPJ/5TCT4j8T0HqRilrFbZLi1JeQRawAWOwtjT3ArLEbJGXFTZioiq1VdLz5VJbBaR+xvr2BufU+mDaSsbsv2if1XVGqrancxGZfitZcz1m6lyFyTBp1VcZjR9Z0oQi5At2FlDpijrsKZmCtTpaKbTiT+rb2YPaje3cb+eLnje43Tc/V2RGebbXLlGSeW6k7qQnuD6YB6JnCZELvtqmloTa6iQFH6d8L6vV6jqOa8bc/8AZT+nfTdJ+lqNud5XOc8c8xq0nK5rkCmQa0qK26x+mw21FQvlJAtpsu4STt8LYK5OUzDYp7Lc0LWhDjTgUkJJIJsbAWFgR8bYBsi54h/mCltvsgrTezzgASfO/fBy/VYjjK1OyoypAusqLosbet8TLdcwUpg7vxKg0Clw+RtETjPFmjutSmpDohzYy1NOMPbWUkkGx7jbATU+L8eM84YbSpK+37U/XC4z0EtZyrgQU6FSlrGk3Hi3/nA4V+uPSU6WtlDnyAZ4/U665Hav2JEL69xEzBmEKRInLZjH/kMHQn59z88C6T40/HHOly/fbEzZBVe/TDiqq8CTXdnOWOZ2uOlUcX3CnST8xhs8N83Tq3WW0z3S45HYbjpWepSm9r+u+E+ka27X9cH/AAsKGq4pS1pSAgdVAdd8LapQyHMb0DlblAPeapgnU2k4+V+gs5gy5W4DzaFlyE6pvUL6VhN0qHqCMctKnxeUm8pjYf8Amp/3ig4s1hqBlVt+PNCHueAlTDwCh4VeR6Yi6cHqgfM9FriBp3PxP//Z"><div><div class="xname">Stephy <span>@stephy_tung</span></div><div class="xmeta">Building in public on X</div></div></div>
   <h3>You don’t need to be technical.<br>You need to start.</h3>
   <p>I began with zero tech background. Every build, and every mistake, goes on X.</p>
-  <a class="xgo" href="https://x.com/stephy_tung" target="_blank" rel="noopener">Follow @stephy_tung</a>
+  <a class="xgo" href="https://x.com/intent/follow?screen_name=stephy_tung" target="_blank" rel="noopener">Follow @stephy_tung</a>
 </aside>
 
 <div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="d-title">
@@ -435,19 +559,19 @@ button{cursor:pointer}
 <script>
 const KOBO="https://www.kobo.com/my/en/";
 const BOOKS=[
- {id:"xzmb1",t:"夕照漫笔（上）",a:"资中筠",cat:"History & Society",ar:.673,h:330,th:44,bg:"#f3ebe5",ink:"#6b4a38",ff:"cjk",url:"ebook/7jSBvUOmdzy9q6yb7_PvLQ",pub:"壹嘉出版",rel:"Feb 10, 2023",lang:"Chinese",
+ {id:"xzmb1",t:"夕照漫笔（上）",a:"资中筠",cat:"History & Society",img:"https://cdn.kobo.com/book-images/26ab9f20-3642-48bb-9652-0e6ae1debe00/800/1200/False/7jSBvUOmdzy9q6yb7_PvLQ.jpg",ar:.673,h:330,th:44,bg:"#f3ebe5",ink:"#6b4a38",ff:"cjk",url:"ebook/7jSBvUOmdzy9q6yb7_PvLQ",pub:"壹嘉出版",rel:"Feb 10, 2023",lang:"Chinese",
   intro:"Essays, talks and interviews from 2013 to 2022 by the scholar Zi Zhongyun. Volume one gathers her writing on culture and education, philanthropy and social reform, with lighter personal pieces.",
   lead:"The first half of Zi Zhongyun's third self-selected collection: essays, lectures and interviews from 2013 to 2022, written in her eighties and nineties and not gathered in her earlier books. This volume holds her writing on culture and education and on philanthropy and social reform, with lighter personal pieces alongside.",
   inside:["Essays on culture and education.", "Essays on philanthropy and social reform.", "A recurring plea: intellectuals should give up the wish to be the emperor's tutor."],
   listen:["Zi Zhongyun was born in Shanghai in 1930 and spent her career studying the United States at the Chinese Academy of Social Sciences. This is her third self-selected collection, after volumes in 2011 and 2013. It gathers what she wrote and said between 2013 and 2022, and it was published in 2023 by 1 Plus Books, a small independent Chinese-language press in California.", "The two volumes run to about half a million characters in eight sections. One thread ties them together. A scholar should speak plainly to the public, and Chinese intellectuals should give up the old wish to be the emperor's tutor. Volume one stays close to culture, education, philanthropy and social reform.", "Reader ratings for this edition are hard to find. What has been written about it treats the book as a sign of something larger: Chinese-language publishing abroad, carrying work that readers inside China may not get to see.", "What you take away is a voice. A writer in her nineties, still watching the world closely, and still saying what she thinks."],
   src:["https://u.osu.edu/mclc/2023/03/16/1-plus-books"]},
- {id:"xzmb2",t:"夕照漫笔（下）",a:"资中筠",cat:"History & Society",ar:.651,h:330,th:44,bg:"#eee3da",ink:"#6b4a38",ff:"cjk",url:"ebook/bqsYODQx_zGjqD8odjnyGA",pub:"壹嘉出版",rel:"Feb 10, 2023",lang:"Chinese",
+ {id:"xzmb2",t:"夕照漫笔（下）",a:"资中筠",cat:"History & Society",img:"https://cdn.kobo.com/book-images/b5ef287d-8597-49c2-a929-22de2bf296a3/800/1200/False/bqsYODQx_zGjqD8odjnyGA.jpg",ar:.651,h:330,th:44,bg:"#eee3da",ink:"#6b4a38",ff:"cjk",url:"ebook/bqsYODQx_zGjqD8odjnyGA",pub:"壹嘉出版",rel:"Feb 10, 2023",lang:"Chinese",
   intro:"Volume two turns to history and national salvation, observations of the wider world, remembrances of old friends, and the author's lifelong home in music.",
   lead:"The second half of Zi Zhongyun's collection of essays, lectures and interviews from 2013 to 2022. This volume turns outward and backward: history and the old question of how to save the nation, observations of the wider world, remembrances of old friends, and her lifelong home in music.",
   inside:["History, and the old question of how to save the nation.", "Observations of the wider world, from a lifelong scholar of the United States.", "Remembrances of old friends, and a section on music."],
   listen:["Zi Zhongyun was born in Shanghai in 1930 and spent her career studying the United States at the Chinese Academy of Social Sciences. This is the second volume of her third self-selected collection. It gathers what she wrote and said between 2013 and 2022, and it was published in 2023 by 1 Plus Books, a small independent Chinese-language press in California.", "Where volume one stays with culture and education, volume two looks at history and at the world. How did earlier generations try to save the country? What does the world look like to someone who has studied America for a lifetime? Between those essays are remembrances of old friends, and pieces on music.", "Reader ratings for this edition are hard to find. What has been written about it treats the book as a sign of something larger: Chinese-language publishing abroad, carrying work that readers inside China may not get to see.", "You take away the long view of someone who has lived through most of a century, and who still prefers a plain sentence to a comfortable one."],
   src:["https://u.osu.edu/mclc/2023/03/16/1-plus-books"]},
- {id:"xcdl",t:"血酬定律",a:"吴思",cat:"History & Society",ar:.749,h:298,th:36,bg:"#0b0b0b",bgi:"linear-gradient(#0b0b0b 0 56%,#b9bbb8 56%)",ink:"#cdbb8c",ink2:"#2b2b2b",ff:"cjk",url:"ebook/onvYAT6TMj-lCmVlZX7GXQ",pub:"语文出版社",rel:"Apr 1, 2009",lang:"Chinese (Simplified)",
+ {id:"xcdl",t:"血酬定律",a:"吴思",cat:"History & Society",img:"https://cdn.kobo.com/book-images/a6194874-0eb3-4a06-b853-ef64250d1555/800/1200/False/onvYAT6TMj-lCmVlZX7GXQ.jpg",ar:.749,h:298,th:36,bg:"#0b0b0b",bgi:"linear-gradient(#0b0b0b 0 56%,#b9bbb8 56%)",ink:"#cdbb8c",ink2:"#2b2b2b",ff:"cjk",url:"ebook/onvYAT6TMj-lCmVlZX7GXQ",pub:"语文出版社",rel:"Apr 1, 2009",lang:"Chinese (Simplified)",
   intro:"Wu Si reads Chinese history through “blood pay”: the return on risking your life for plunder. When the payoff beats the cost, violence follows, and violence only moves wealth. It never makes any.",
   lead:"Wu Si asks what force lies beneath the unwritten rules of Chinese history, and answers: violence. “Blood pay” is his name for what people earn by risking their lives to take from others, a kind of income beside wages, interest and rent. Fourteen essays test the idea on bandits, county officials, private jails and the price of a life.",
   inside:["The law of blood pay: plunder happens when its return beats its cost.", "The price of a life: what a person was worth, case by case, in the records.", "The power to harm legally: how officials turned cheap, lawful injury into income."],
@@ -509,13 +633,13 @@ const BOOKS=[
   inside:["The chief executive's changing job, and how to manage a board.", "Hiring executives, including whether you need a chief operating officer.", "Reorganisations, late-stage funding, going public and buying companies."],
   listen:["Elad Gil has been an executive, a founder and an investor in fast-growing technology companies. He kept seeing companies at the same stage run into the same problems, and he had been writing about them on his blog. In 2018 those posts grew into this book.", "Early startups get plenty of advice. The messy middle gets very little. Gil covers what changes once growth takes off: the chief executive's job, the board, hiring executives, reorganising, raising late money, buying other companies. Between chapters, experienced operators answer his questions in their own words.", "Founders treat it as a reference to open when a problem arrives, and not a book to read straight through. The praise on its cover is from people like Reid Hoffman, and from Aaron Levie, whose one complaint was that it came too late for his own company. It helps most when your company is truly at that stage.", "You take away the comfort that these problems are normal, and a set of specific answers for the day you meet one."],
   src:["https://growth.eladgil.com/"]},
- {id:"built",t:"Built to Grow",a:"Stephanie Friedman",cat:"Tech & Growth",ar:.657,h:318,th:34,bg:"#4a5766",ink:"#f4efe4",ff:"serif",tex:1,url:"ebook/built-to-grow-1",pub:"Stripe Press",rel:"Oct 13, 2026",lang:"English",
+ {id:"built",t:"Built to Grow",a:"Stephanie Friedman",cat:"Tech & Growth",img:"https://cdn.kobo.com/book-images/edaaba1c-63cf-4048-8a4e-cc861615a094/800/1200/False/built-to-grow-1.jpg",ar:.657,h:318,th:34,bg:"#4a5766",ink:"#f4efe4",ff:"serif",tex:1,url:"ebook/built-to-grow-1",pub:"Stripe Press",rel:"Oct 13, 2026",lang:"English",
   intro:"A go-to-market field guide for founders, drawn from twenty years in sales: how to build and scale a B2B sales function without wasting time or capital.",
   lead:"A go-to-market handbook for founders of companies that sell to other businesses. Friedman divides the road to a hundred million dollars in sales into three phases, Experiment, Build and Scale, and says what the sales team should look like in each: the repeatable sales motion, the playbook, who to hire, and how to manage the revenue engine.",
   inside:["Experiment: finding a way of selling that repeats.", "Build: writing the playbook and hiring the first salespeople.", "Scale: managing a team as it grows toward a hundred people."],
   listen:["Stephanie Friedman joined the software company Xamarin in 2012 as its first hire outside engineering. She built its customer team from nothing to about a hundred people, and to nearly fifty million dollars in yearly sales, before Microsoft bought the company in 2016. Founders, she found, usually improvise this part. The book is the playbook she thinks they are missing.", "Sales is not one job. It changes as a company grows. First you experiment until a way of selling repeats. Then you build a playbook and a team around it. Then you scale that team, and manage it like an engine.", "The book is new, published in 2026, and independent reviews are still hard to find. For now what stands behind it is the author's record, and twenty years of doing the work.", "If you are a founder who has never sold anything, you take away a map: which stage you are in, and what not to build too early."],
   src:[]},
- {id:"scaling",t:"The Scaling Era",a:"Dwarkesh Patel",cat:"Tech & Growth",ar:.675,h:334,th:42,bg:"#868684",ink:"#f5f5f3",ff:"serif",url:"ebook/the-scaling-era",pub:"Stripe Press",rel:"Mar 25, 2025",lang:"English",
+ {id:"scaling",t:"The Scaling Era",a:"Dwarkesh Patel",cat:"Tech & Growth",img:"https://cdn.kobo.com/book-images/c539f91c-e5d3-4dcf-a352-99136444af0a/800/1200/False/the-scaling-era.jpg",ar:.675,h:334,th:42,bg:"#868684",ink:"#f5f5f3",ff:"serif",url:"ebook/the-scaling-era",pub:"Stripe Press",rel:"Mar 25, 2025",lang:"English",
   intro:"An oral history of AI from 2019 to 2025. Researchers and founders explain how large language models were built, how they might think, and where scaling leads.",
   lead:"An oral history of the years when making AI models bigger kept making them better. Patel and Gavin Leech cut and arrange his podcast interviews into eight chapters: scaling, evals, internals, safety, inputs, impact, explosion and timelines. Each opens with a short primer, and the terms are defined as they come up.",
   inside:["Voices include Dario Amodei, Demis Hassabis, Ilya Sutskever, Eliezer Yudkowsky and Mark Zuckerberg.", "Disagreements are left standing, not smoothed into one thesis.", "A snapshot in time: the material stops in late 2024."],
@@ -557,7 +681,7 @@ const BOOKS=[
   inside:["Two hard truths: half your ideas will fail, and the rest need several tries.", "Problems, not features: roadmaps give way to objectives and outcomes.", "Discovery: interviews, prototypes and tests before anything gets built."],
   listen:["Marty Cagan began as a software engineer at HP in the 1980s. His team built a low-cost workstation, and nobody bought it. He went on to work at Netscape, and to lead product and design at eBay. Now he advises companies through the Silicon Valley Product Group. The book first came out in 2008. This second edition is a complete rewrite.", "He starts from two hard truths. About half of your ideas will not work. And the ones that do will need several tries before they are any good. So the best teams don't wait to find out. They face the risks at the start. Engineers, designers and product managers work out the product together. And the team is asked to solve a problem, not to deliver a list of features by a date.", "It is often called the classic of product management. Reviewers single out the long section on discovery, with its customer interviews, prototypes and tests, and the six short portraits of outstanding product managers. The common complaint is that it is abstract. One reviewer found it short on examples and stories, and hard going for a complete beginner.", "You take away a different question to ask at work. Not, when will it ship? But, how do we know anyone wants it? Find that out early and cheaply, with a prototype and a real customer. The book is less a recipe than a picture of a culture, one where a team is trusted with a problem and judged by the result."],
   src:["https://www.productboard.com/blog/a-review-of-inspired-the-product-management-classic-by-marty-cagan/"]},
- {id:"hardthing",t:"The Hard Thing About Hard Things",a:"Ben Horowitz",cat:"Tech & Growth",img:"https://covers.openlibrary.org/b/id/10209233-L.jpg",cv:10209233,ar:.662,h:312,th:32,bg:"#130d0d",ink:"#f47528",ff:"cond",up:1,url:"ebook/the-hard-thing-about-hard-things",ab:"audiobook/the-hard-thing-about-hard-things-1",pub:"HarperCollins",rel:"Mar 4, 2014",lang:"English",
+ {id:"hardthing",t:"The Hard Thing About Hard Things",a:"Ben Horowitz",cat:"Tech & Growth",img:"https://covers.openlibrary.org/b/id/15051998-L.jpg",cv:15051998,ar:.662,h:312,th:32,bg:"#130d0d",ink:"#f47528",ff:"cond",up:1,url:"ebook/the-hard-thing-about-hard-things",ab:"audiobook/the-hard-thing-about-hard-things-1",pub:"HarperCollins",rel:"Mar 4, 2014",lang:"English",
   intro:"What do you do when the company you run is about to go under? A founder who lived through it writes about the parts of the job that have no formula.",
   lead:"A chief executive's account of the worst days of the job. Ben Horowitz was co-founder and chief executive of Loudcloud. He sold its services business, laid off 140 people, and rebuilt what was left as Opsware, which HP bought for $1.6 billion in 2007. He is now a co-founder of the venture firm Andreessen Horowitz. Most business books explain how to do things right. This one is about what to do once things have gone wrong.",
   inside:["The Struggle: his name for the stretch when everything is going wrong.", "Wartime and peacetime: a company fighting to survive needs a different CEO.", "Tell it like it is: give people the bad news, and give it straight."],
@@ -585,6 +709,12 @@ const isHex=s=>/^#[0-9a-f]{6}$/i.test(s||"");
 const lum=h=>{const n=parseInt(h.slice(1),16);const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* On a large window the page is enlarged as a whole, so it fills the screen the way it does on a laptop. U is that factor.
+   The layout itself sees a window of VW by VH; anything measured on screen is U times what the layout says. */
+let U=1;
+const fitU=()=>{const r=Math.max(1,Math.min(innerWidth/1440,innerHeight/860));U=Math.round(Math.min(2,1+(r-1)*.45)*100)/100;document.documentElement.style.setProperty("--u",U)};
+fitU();addEventListener("resize",fitU);
+const VW=()=>innerWidth/U,VH=()=>innerHeight/U;
 /* books whose introduction was recorded ahead of time, in one voice for every visitor. Beside each recording is how loud the
    voice is, twenty times a second (one letter each, A quiet to _ loud), so the ripple through the book can rise and fall with it. */
 const LOUD={
@@ -614,6 +744,11 @@ const LOUD={
 BOOKS.forEach(b=>{if(LOUD[b.id])b.au="audio/"+b.id+".mp3"});
 const LOUDKEY="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const byKey=new Map(BOOKS.map(b=>[norm(b.t),b]));
+const catOf=b=>b.cat||byKey.get(norm(b.t))?.cat||"";
+/* A short shelf stands together, in its owner's order. From GROUP books up it stands by area, with a gap between one area and the next. */
+const GROUP=10;
+const byArea=bs=>{if(bs.length<GROUP)return bs;const o=new Map();bs.forEach(b=>{const c=catOf(b);if(c&&!o.has(c))o.set(c,o.size)});if(!o.size)return bs;
+  const r=b=>{const c=catOf(b);return c?o.get(c):1e3};return bs.map((b,i)=>[b,i]).sort((x,y)=>r(x[0])-r(y[0])||x[1]-y[1]).map(x=>x[0])};
 
 const coverOf=cv=>{try{return cv&&window.claude?.cover?String(window.claude.cover(cv)||""):""}catch(e){return ""}};
 const okCv=v=>Number.isInteger(+v)&&+v>0&&+v<1e9?+v:0;
@@ -641,8 +776,20 @@ function paintSpine(node,L){
 /* a front face: the book's own cover image, or a drawn one. A catalogue cover (cv) is drawn first and swapped in only once it has really loaded. */
 function paintCover(node,b,w){
   if(b.img&&!b.cv){node.style.backgroundImage=`url("${b.img}")`;return}
-  if(w)node.style.setProperty("--w",w+"px");node.append(genCover(b));
-  if(b.img){const im=new Image();im.onload=()=>{if(im.naturalWidth>40&&node.isConnected){node.textContent="";node.style.backgroundImage=`url("${b.img}")`;node.style.backgroundSize="cover";node.style.backgroundPosition="center"}};im.src=b.img}
+  if(w)node.style.setProperty("--w",w+"px");
+  /* a cover that has loaded once is shown at once the next time, at its best size, so a card drawn again does not flicker */
+  if(b.img&&seenCv.has(b.img)){const hi=b.img.replace(/-L\.jpg$/,".jpg");node.style.backgroundImage=`url("${sharp.get(hi)===true?hi:b.img}")`;node.style.backgroundSize="cover";node.style.backgroundPosition="center";if(sharp.get(hi)!==true)sharpen(node,b.img);return}
+  node.append(genCover(b));
+  if(b.img){const im=new Image();im.onload=()=>{if(im.naturalWidth>40)seenCv.add(b.img);if(im.naturalWidth>40&&node.isConnected){node.textContent="";node.style.backgroundImage=`url("${b.img}")`;node.style.backgroundSize="cover";node.style.backgroundPosition="center";sharpen(node,b.img)}};im.src=b.img}
+}
+/* the catalogue's large size is only about 300 px wide: once it shows, fetch the full-size scan quietly and swap it in */
+const sharp=new Map(),seenCv=new Set();
+function sharpen(node,src){
+  const hi=/-L\.jpg$/.test(src)?src.replace(/-L\.jpg$/,".jpg"):"";if(!hi)return;
+  const use=()=>{if(node.isConnected)node.style.backgroundImage=`url("${hi}")`};
+  const st=sharp.get(hi);if(st===true){use();return}if(st){st.push(use);return}
+  const q=[use];sharp.set(hi,q);
+  setTimeout(()=>{const im=new Image();im.onload=()=>{if(im.naturalWidth>320){sharp.set(hi,true);q.forEach(f=>f())}else sharp.delete(hi)};im.onerror=()=>sharp.delete(hi);im.src=hi},1200+sharp.size*150);
 }
 function genCover(L){
   const g=el("span","gen");g.append(el("i"),el("b",isCJK(L.t)?"cjk":"",L.t),el("span","",L.a||""));return g;
@@ -720,16 +867,17 @@ addEventListener("pointerdown",()=>Sound.wake(),true);addEventListener("keydown"
    and the books on either side slide apart by exactly that much. Pointer hit-testing uses the
    resting slots, so the row does not jitter while the pointer sweeps across it. */
 const PERSP=2200,RAD=Math.PI/180,TH_H=0,TH_O=76;
-function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""}){
+function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint="",lean=0,gaps="auto"}){
   const scroller=stage.closest(".scroller"),plinth=stage.parentElement;
-  let kids=[],openEl=null,hoverEl=null,selEl=null,pan=0,sway=0,swayT=0,raf=0,ptr=null,base=[],ex=[],pk=[],settle=0,drag=null,swallow=false,edge=0,lastX=0;
-  const pH=Math.round(100*k),pO=Math.round(44*k),padH=0,padO=2,PAD=Math.round((mode==="edit"?44:180)*k);
+  let row=null,hitF=0,turn=0,turnT=0,tilt=0,dropH=0,kids=[],openEl=null,hoverEl=null,selEl=null,pan=0,sway=0,swayT=0,raf=0,ptr=null,base=[],ex=[],pk=[],settle=0,drag=null,swallow=false,edge=0,lastX=0;
+  const pH=Math.round(100*k),pO=Math.round(44*k),padH=0,padO=2,PAD=Math.round((mode==="edit"?44:180)*k),SW=reduce||mode!=="browse"?0:Math.round(26*k);
   const origin=()=>scroller.scrollLeft+scroller.clientWidth/2-plinth.offsetLeft;
   const size=e=>Math.max(0,Math.min(1,(e._t/k-18)/50)); /* 0 thin … 1 thick, sets the pitch of its sound */
   /* projected left/right of a book turned by th (rad) about its front-left edge and pulled forward by p */
-  function foot(e,x0,th,p,ox){
+  function foot(e,x0,th,p,ox,tc=1,ts=0){
     const t=e._t,w=e._w,c=Math.cos(th),sn=Math.sin(th);let L=1e9,R=-1e9;
-    for(const [x,z] of [[x0,p],[x0+t*c,p+t*sn],[x0+t*c+w*sn,p+t*sn-w*c],[x0+w*sn,p-w*c]]){const X=ox+(x-ox)*PERSP/(PERSP-z);if(X<L)L=X;if(X>R)R=X}
+    /* tc, ts: the turn of the whole row about the eye's place on it */
+    for(const [x,z] of [[x0,p],[x0+t*c,p+t*sn],[x0+t*c+w*sn,p+t*sn-w*c],[x0+w*sn,p-w*c]]){const X=ox+((x-ox)*tc+z*ts)*PERSP/(PERSP+(x-ox)*ts-z*tc);if(X<L)L=X;if(X>R)R=X}
     return [L,R];
   }
   function layout(){
@@ -738,61 +886,85 @@ function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""
     const vis=kids.filter(e=>!e.classList.contains("away"));
     if(vis.length&&vis.length<n){let x=(stage.offsetWidth-vis.reduce((a,e)=>a+e._t,0))/2;kids.forEach((e,i)=>{if(!e.classList.contains("away")){pk[i]=x-e.offsetLeft;x+=e._t}})}
     order();
+    /* whose sides can be seen at all: a book beside a shorter one, a gap, or the end of the row */
+    {const all=vis.length===n;for(let i=0;i<vis.length;i++){const e=vis[i],a=vis[i-1],b=vis[i+1];
+      e.classList.toggle("xl",!a||a._h<e._h-1||!!(all&&e._gap));e.classList.toggle("xr",!b||b._h<e._h-1||!!(all&&b._gap))}}
     const ox=origin(),dx=pk.slice();ex=new Array(n).fill(null);
     const widen=(e,deg,p,pad,keep,spread=true)=>{
       const i=kids.indexOf(e);if(i<0)return;
       const rl=e.offsetLeft+dx[i];
       /* turn relative to the line of sight, so every book shows the same amount of cover */
-      const view=Math.max(-20,Math.min(20,Math.atan((rl+e._t/2-ox)/PERSP)/RAD)),a=deg?Math.min(88,deg+view):(e._rr||0),th=a*RAD;
+      const view=Math.max(-20,Math.min(20,Math.atan((rl+e._t/2-ox)/PERSP)/RAD));let a=deg?Math.min(88,deg+view):(e._rr||0);
       if(deg)e.style.setProperty("--ry",a.toFixed(2)+"deg");
-      let x0=rl,[L,R]=foot(e,x0,th,p,ox);
-      const E=Math.max(0,R-L-e._t+2*pad);
-      for(let m=0;m<3;m++){[L,R]=foot(e,x0,th,p,ox);x0+=rl-E/2+pad-L}
+      /* the row may be turned: a book pulled out of it still comes straight toward the eye, over the place it stands in.
+         A book turned round is laid out for the square row, which is where the row is heading. */
+      const T=deg?0:-tilt*RAD,tc=Math.cos(T),ts=Math.sin(T),at=v=>ox+(v-ox)*tc*PERSP/(PERSP+(v-ox)*ts),sl=at(rl),sw=at(rl+e._t)-sl;
+      /* and it faces the eye as it comes, spine on, whatever way the row is turned */
+      /* the book under the pointer turns with it, a little to the left or the right, while the row stands still */
+      if(!deg){a=(e._rr||0)+turn*HTURN;e.style.setProperty("--rh",a.toFixed(2)+"deg")}
+      const th=a*RAD;
+      let x0=rl,[L,R]=foot(e,x0,th,p,ox,tc,ts);
+      const E=Math.max(0,R-L-sw+2*pad);
+      for(let m=0;m<4;m++){[L,R]=foot(e,x0,th,p,ox,tc,ts);x0+=sl-E/2+pad-L}
       if(spread)for(let j=0;j<n;j++){if(j<i)dx[j]-=E/2;else if(j>i)dx[j]+=E/2}
       dx[i]+=x0-rl;if(keep)ex[i]={half:E/2,self:x0-rl};
     };
     if(openEl)widen(openEl,TH_O,pO,padO,true);
     base=dx.slice();
     if(hoverEl&&hoverEl!==openEl&&!hoverEl.classList.contains("away"))widen(hoverEl,TH_H,pH,padH,false,false);
-    kids.forEach((e,i)=>e.style.setProperty("--dx",dx[i].toFixed(1)+"px"));
+    kids.forEach((e,i)=>{e.style.setProperty("--dx",dx[i].toFixed(1)+"px");
+      e.classList.toggle("vr",e.classList.contains("xr")||(i+1<n&&dx[i+1]-dx[i]>1));e.classList.toggle("vl",e.classList.contains("xl")||(i>0&&dx[i]-dx[i-1]>1))});
   }
   /* which book is under the pointer, judged by resting slots (plus the cleared space of an open one) */
+  const scl=()=>stage.getBoundingClientRect().width/stage.offsetWidth||1; /* screen pixels per layout pixel */
   function hit(cx,cy){
-    const r=stage.getBoundingClientRect(),x=cx-r.left;
+    const r=stage.getBoundingClientRect(),S=r.width/stage.offsetWidth||1,x=(cx-r.left)/S,ox=origin(),th=-tilt*RAD,c=Math.cos(th),s=Math.sin(th);
+    /* where a point of the turned row lands on the screen */
+    const px=v=>ox+(v-ox)*c*PERSP/(PERSP+(v-ox)*s);
     for(let i=0;i<kids.length;i++){const e=kids[i];if(e.classList.contains("away"))continue;
       let l=e.offsetLeft+(base[i]||0),w=e._t;const z=ex[i];if(z){l-=z.self+z.half;w+=2*z.half}
-      if(x>=l&&x<l+w)return cy>=r.bottom-e._h*(z?1.1:1)-24&&cy<=r.bottom+(z?44:14)?e:null}
+      if(x>=px(l)&&x<px(l+w)){hitF=z?0:Math.max(-1,Math.min(1,(x-px(l))/(px(l+w)-px(l))*2-1));const g=PERSP/(PERSP+(l+w/2-ox)*s);return cy>=r.bottom-(e._h*g*(z?1.1:1)+24)*S&&cy<=r.bottom+(z?44:14)*S?e:null}}
     return null;
   }
   function order(){
-    const ox=origin();stage.style.perspectiveOrigin=ox.toFixed(1)+"px "+(-22*k).toFixed(0)+"px";
+    const ox=origin();stage.style.perspectiveOrigin=ox.toFixed(1)+"px "+(-22*k).toFixed(0)+"px";if(row)row.style.transformOrigin=ox.toFixed(1)+"px 100%";
     kids.forEach((e,i)=>{const l=e.offsetLeft+(pk[i]||0),c=l+e._t/2;e.style.zIndex=1000-Math.round(Math.abs(c-ox)/3);
       /* square each book to the eye, so no side cover ever shows beside a spine */
       e._rr=Math.max(-20,Math.min(20,Math.atan(((c<ox?l+e._t:l)-ox)/PERSP)/RAD));e.style.setProperty("--rr",e._rr.toFixed(2)+"deg")});
   }
   /* the whole row slides a little against the pointer (v = where the pointer is across the shelf, -1 … 1).
      The eye slides with it, so no book changes shape and none can touch its neighbour. */
-  function loop(){sway+=(swayT-sway)*.3;const live=Math.abs(swayT-sway)>.002;if(!live)sway=swayT;
-    pan=-sway*36*k;plinth.style.transform=pan?`translateX(${pan.toFixed(2)}px)`:"";
+  function loop(now){const dt=Math.min(80,now-(loop.t||now-16)),was=turn;loop.t=now;sway+=(swayT-sway)*(1-Math.exp(-dt/260));turn+=(turnT-turn)*(1-Math.exp(-dt/90));
+    /* and it turns toward the pointer's side: that end comes nearer, the far end falls back. A book turned round, or one being carried, stands the row square again. */
+    const want=lean&&!openEl&&!(drag&&drag.on)?swayT*lean:0;tilt+=(want-tilt)*(1-Math.exp(-dt/140));
+    const live=Math.abs(swayT-sway)>.002||Math.abs(want-tilt)>.02||Math.abs(turnT-turn)>.004;if(!live){sway=swayT;tilt=want;turn=turnT;loop.t=0}
+    /* the row drifts a little the way the pointer goes, flat, without turning; the eye drifts with it, so no book changes shape */
+    pan=sway*SW;plinth.style.transform=Math.abs(pan)>.05?`translateX(${pan.toFixed(2)}px)`:"";
+    if(row){const on=Math.abs(tilt)>.05;stage.classList.toggle("lean",on);stage.classList.toggle("tr",tilt>.05);stage.classList.toggle("tl",tilt<-.05);
+      /* the slant keeps every book standing on the floor line, whichever end is nearer */
+      row.style.transform=on?`rotateY(${(-tilt).toFixed(2)}deg) skewY(${(Math.atan(dropH*Math.sin(-tilt*RAD)/PERSP)/RAD).toFixed(3)}deg)`:""}
     /* it keeps up with the pointer, and the book under a resting pointer stays the highlighted one */
-    if(ptr&&!drag){const e=hit(ptr.x,ptr.y);if(e!==hoverEl)setHover(e)}
+    if(ptr&&!drag){const e=hit(ptr.x,ptr.y);if(e!==hoverEl)setHover(e);else if(e&&e!==openEl&&Math.abs(turn-was)>.002)layout()}
     raf=live?requestAnimationFrame(loop):0}
-  function setPar(v){swayT=Math.max(-1,Math.min(1,v));if(!raf)raf=requestAnimationFrame(loop)}
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+  function setPar(){}
   function setCap(){
     if(!caption)return;const e=hoverEl||openEl||selEl;const key=e?e._b.t+(e===openEl):"";
-    if(caption._key===key)return;caption._key=key;
-    caption.classList.add("swap");
-    setTimeout(()=>{caption.textContent="";
+    if(caption._key===key)return;const had=!!caption._key;caption._key=key;clearTimeout(caption._t);
+    const put=()=>{caption.textContent="";
       if(!e){if(hint)caption.append(el("div","cap-cat"),el("p","cap-title hint",hint))}
       else{const b=e._b;caption.append(el("div","cap-cat",b.cat||""),el("p","cap-title"+(isCJK(b.t)?" cjk":""),b.t),el("div","cap-by",b.a||""));if(b.note)caption.append(el("div","cap-note","“"+b.note+"”"))}
-      caption.classList.remove("swap")},reduce?0:140);
+      caption.classList.remove("swap")};
+    if(e&&had){put();return}
+    if(!e){caption._t=setTimeout(()=>{caption.classList.add("swap");caption._t=setTimeout(put,reduce?0:140)},reduce?0:260);return}
+    caption.classList.add("swap");caption._t=setTimeout(put,reduce?0:140);
   }
   function setHover(e){if(e===hoverEl)return;if(hoverEl)hoverEl.classList.remove("hov");hoverEl=e;if(e){e.classList.add("hov");if(e!==openEl)Sound.tick(size(e))}layout();setCap()}
   function setOpen(e){
     if(openEl)openEl.classList.remove("open");
     if(e)Sound.turn(size(e));else if(openEl)Sound.back();
     openEl=e;if(e)e.classList.add("open");
-    layout();setCap();
+    layout();setCap();kick();
     if(e&&scroller.scrollWidth>scroller.clientWidth+2)scroller.scrollTo({left:plinth.offsetLeft+e.offsetLeft+(pk[kids.indexOf(e)]||0)+e._t/2-scroller.clientWidth/2,behavior:reduce?"auto":"smooth"});
   }
   function act(e){
@@ -805,30 +977,30 @@ function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""
   /* edit mode: put the picked book back */
   function deselect(){if(selEl)selEl.classList.remove("sel");selEl=null;if(openEl)setOpen(null);else layout();onSelect&&onSelect(-1);setCap()}
   function render(books,sel=-1,animate=true){
-    stage.textContent="";openEl=hoverEl=selEl=null;sway=swayT=pan=0;plinth.style.transform="";base=[];ex=[];pk=[];drag=null;if(caption)caption._key=null;
+    stage.textContent="";row=el("div","row");stage.append(row);stage.classList.remove("lean","tr","tl");tilt=0;
+    openEl=hoverEl=selEl=null;sway=swayT=pan=0;plinth.style.transform="";base=[];ex=[];pk=[];drag=null;if(caption)caption._key=null;
     stage.style.setProperty("--pad",PAD+"px");
-    let last=null;
+    const cats=books.map(b=>catOf(b)||"~"),apart=gaps==="always"||(books.length>=GROUP&&new Set(cats).size>1);
     kids=books.map((b,i)=>{const e=bookEl(b,k,i);
       if(!animate)e.firstChild.style.animation="none";
-      if(b.cat&&last&&b.cat!==last)e.style.setProperty("--ml",Math.round(30*k)+"px");
-      last=b.cat||last;
+      if(apart&&i&&cats[i]!==cats[i-1]){e._gap=true;e.style.setProperty("--ml",Math.round(30*k)+"px")}
       e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();act(e)}else if(ev.key==="Escape"&&mode==="edit"&&selEl)deselect();
         else if(mode==="edit"&&onMove&&(ev.key==="ArrowLeft"||ev.key==="ArrowRight")){const i=kids.indexOf(e),to=i+(ev.key==="ArrowLeft"?-1:1);if(to>=0&&to<kids.length){ev.preventDefault();Sound.tick(size(e),.8);onMove(i,to,true)}}});
       e.addEventListener("focus",()=>{if(e.matches(":focus-visible"))setHover(e)});
       e.addEventListener("blur",()=>{if(hoverEl===e)setHover(null)});
-      stage.append(e);return e});
+      row.append(e);return e});
     if(sel>=0&&kids[sel]){selEl=kids[sel];selEl.classList.add("sel")}
     if(!stage._placed&&scroller.scrollWidth>scroller.clientWidth+2){scroller.scrollLeft=plinth.offsetLeft+PAD-24}
     stage._placed=true;
     /* keep a pulled-out book standing on the floor line: cancel the downward drift perspective gives it */
-    const drop=stage.offsetHeight+22*k;stage.style.setProperty("--dh",(-drop*pH/PERSP).toFixed(1)+"px");stage.style.setProperty("--do",(-drop*pO/PERSP).toFixed(1)+"px");
+    const drop=dropH=stage.offsetHeight+22*k;stage.style.setProperty("--sk",(drop/PERSP*.97).toFixed(4));stage.style.setProperty("--dh",(-drop*pH/PERSP).toFixed(1)+"px");stage.style.setProperty("--do",(-drop*pO/PERSP).toFixed(1)+"px");
     order();layout();setCap();
     const run=()=>{kids.forEach(e=>fit(e._st));order();layout()};
     run();document.fonts?.ready.then(run);
   }
   /* edit mode: press a book and drag it along the row; the others step aside as it passes */
   function dragTo(){
-    const {e,i}=drag,d=lastX-drag.x0+scroller.scrollLeft-drag.s0,last=kids[kids.length-1];
+    const {e,i}=drag,d=(lastX-drag.x0)/scl()+scroller.scrollLeft-drag.s0,last=kids[kids.length-1];
     const dd=Math.max(kids[0].offsetLeft-e.offsetLeft-14,Math.min(last.offsetLeft+last._t-e._t-e.offsetLeft+14,d)),c=e.offsetLeft+e._t/2+dd;
     let to=0;kids.forEach((o,j)=>{if(j!==i&&o.offsetLeft+o._t/2<c)to++});
     if(to!==drag.to){drag.to=to;Sound.tick(size(e),.8)}
@@ -860,11 +1032,11 @@ function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""
   scroller.addEventListener("touchstart",ev=>{if(mode!=="edit"||!onMove||!selEl)return;const t=ev.touches[0];if(t&&hit(t.clientX,t.clientY)===selEl)ev.preventDefault()},{passive:false});
   scroller.addEventListener("pointermove",ev=>{
     if(drag){if(ev.pointerId!==drag.id||drag.done)return;lastX=ev.clientX;
-      if(!drag.on&&Math.abs(ev.clientX-drag.x0)>6){if(openEl){openEl.classList.remove("open");openEl=null;layout()}drag.on=true;try{scroller.setPointerCapture(drag.id)}catch(_){}
+      if(!drag.on&&Math.abs(ev.clientX-drag.x0)>6){if(openEl){openEl.classList.remove("open");openEl=null;layout()}drag.on=true;kick();try{scroller.setPointerCapture(drag.id)}catch(_){}
         if(hoverEl){hoverEl.classList.remove("hov");hoverEl=null}drag.e.classList.add("drag");scroller.classList.add("dragging");if(!edge)edge=requestAnimationFrame(edgeLoop)}
       if(drag.on){dragTo();return}}
-    if(ev.pointerType==="touch")return;ptr={x:ev.clientX,y:ev.clientY};const e=hit(ev.clientX,ev.clientY);scroller.style.cursor=e?(mode==="edit"&&onMove&&kids.length>1?"grab":"pointer"):"";setHover(e)});
-  scroller.addEventListener("pointerleave",()=>{ptr=null;if(drag)return;scroller.style.cursor="";setHover(null)});
+    if(ev.pointerType==="touch")return;ptr={x:ev.clientX,y:ev.clientY};if(SW&&!openEl){const sr=scroller.getBoundingClientRect();swayT=Math.max(-1,Math.min(1,(ev.clientX-sr.left)/sr.width*2-1))}const e=hit(ev.clientX,ev.clientY);turnT=e&&e!==openEl&&HTURN?hitF:0;kick();scroller.style.cursor=e?(mode==="edit"&&onMove&&kids.length>1?"grab":"pointer"):"";setHover(e)});
+  scroller.addEventListener("pointerleave",()=>{ptr=null;if(SW&&!openEl){swayT=0;kick()}if(drag)return;scroller.style.cursor="";setHover(null)});
   scroller.addEventListener("click",ev=>{if(swallow||drag)return;const e=hit(ev.clientX,ev.clientY);if(e)act(e);else if(mode==="edit"){if(selEl)deselect()}else if(openEl)setOpen(null)});
   scroller.addEventListener("scroll",()=>{order();clearTimeout(settle);settle=setTimeout(layout,140)},{passive:true});
   addEventListener("resize",()=>{order();layout()});
@@ -876,10 +1048,13 @@ function Stage(stage,{k=1,caption,onDetail,mode="browse",onSelect,onMove,hint=""
 }
 
 /* ───────── main shelf ───────── */
-const kMain=()=>{const w=innerWidth<560?.7:innerWidth<900?.86:1.06;return Math.round(Math.max(.6,Math.min(w,(innerHeight-475)/340))*50)/50};
+/* as large as the window lets the whole row stand: its height, and its width when every book is in a row */
+const ROW1=BOOKS.reduce((a,b)=>a+b.th,0)+30*(new Set(BOOKS.map(b=>b.cat)).size-1)+360;
+const kMain=()=>{const W=VW(),w=W<560?.7:W<900?.86:Math.max(.86,Math.min(1.6,(W-56)/ROW1));return Math.round(Math.max(.6,Math.min(w,(VH()-484)/340))*50)/50};
+const LEAN=0,HTURN=0;
 const hintMain=()=>"";
 let mainK=kMain();
-let main=Stage($("#mainStage"),{k:mainK,caption:$("#mainCap"),onDetail:openDetail,hint:hintMain()});
+let main=Stage($("#mainStage"),{k:mainK,caption:$("#mainCap"),onDetail:openDetail,hint:hintMain(),lean:LEAN,gaps:"always"});
 main.render(BOOKS);
 $("#heroSub").textContent="Stephy went first. "+BOOKS.length+" books, zero small talk.";
 let activeCat="All";
@@ -894,18 +1069,18 @@ if(!reduce){const top=$("#top");top.addEventListener("pointermove",e=>{if(e.poin
   top.addEventListener("pointerleave",()=>main.setPar(0))}
 addEventListener("resize",()=>{const k=kMain();if(k===mainK)return;mainK=k;
   const fresh=el("div","stage");fresh.id="mainStage";$("#mainStage").replaceWith(fresh);
-  main=Stage(fresh,{k,caption:$("#mainCap"),onDetail:openDetail,hint:hintMain()});main.render(BOOKS,-1,false);main.filter(x=>activeCat==="All"||x.cat===activeCat)});
+  main=Stage(fresh,{k,caption:$("#mainCap"),onDetail:openDetail,hint:hintMain(),lean:LEAN,gaps:"always"});main.render(BOOKS,-1,false);main.filter(x=>activeCat==="All"||x.cat===activeCat)});
 
 /* ───────── detail ───────── */
-let cur=null,mode="turn",notes={},db=null,user=null,canEdit=false,tts=null,sample=null,finder=null,shelves=[],myId=null;
+let cur=null,mode="turn",notes={},db=null,user=null,canEdit=false,tts=null,sample=null,finder=null,shelves=[],myId=null,hellos=null;
 const R={x:-6,y:-30},V={x:0,y:0},P={x:0,y:0,on:false,over:false},C={x:-6,y:95,s:1},BK={w:300,h:450,d:40};let dragging=false,loopId=0,RD=null,toRead=0,srcEl=null,CL=null;
 const noHover=matchMedia("(hover:none)").matches,TURNHINT="";
 function openDetail(b,src){
   if(CL)endClose();
   cur=b;srcEl=src instanceof Element?src:null;const d=$("#detail");
   for(const [k,v] of [["--c",b.bg],["--ink",b.ink],["--ink2",b.ink2||b.ink]])d.style.setProperty(k,v);
-  const big=$("#big");const vh=Math.min(innerHeight,900);
-  const H=Math.round(Math.min(innerWidth<820?330:450,vh*.5)),W=Math.round(H*(b.ar||.66)),D=Math.round(Math.max(24,Math.min(58,b.th*1.2)));
+  const big=$("#big");const vh=Math.min(VH(),1300);
+  const H=Math.round(Math.min(VW()<820?330:620,vh*.5)),W=Math.round(H*(b.ar||.66)),D=Math.round(Math.max(24,Math.min(58,b.th*1.2)));
   BK.w=W;BK.h=H;BK.d=D;for(const [k,v] of [["--W",W],["--H",H],["--D",D],["--fs",Math.max(11,Math.min(19,D*.42))]])$("#viewer").style.setProperty(k,v+"px");
   big.textContent="";
   const fr=el("div","g front");paintCover(fr,b,W);
@@ -935,7 +1110,7 @@ function closeDetail(){
   const th=land?Math.max(0,Math.min(40,90-(parseFloat(getComputedStyle(srcEl).getPropertyValue("--ry"))||76))):0,a=th*Math.PI/180,z=BK.d/2*Math.cos(a);
   CL={t0:performance.now(),dur:tgt?560:340,x0:C.x,y0:C.y,s0:C.s,yk:Math.round((C.y+th)/360)*360-th,land,done:false,dx:0,dy:0,S:.93,
     cx:vr.left+vr.width/2,cy:vr.top+vr.height/2,ox:flat?0:-BK.d/2*Math.sin(a)*1800/(1800-z),
-    h0:flat?$("#spread").getBoundingClientRect().height:BK.h*1800/(1800-z-BK.w/2*Math.sin(a))};
+    h0:flat?$("#spread").getBoundingClientRect().height/U:BK.h*1800/(1800-z-BK.w/2*Math.sin(a))};
   if(land)srcEl.classList.add("gone");
   mode="closing";P.on=P.over=false;d.classList.add("closing");
   if(!loopId)loopId=requestAnimationFrame(tick);
@@ -955,7 +1130,7 @@ function tick(t){
     /* the book squares up to the eye on the way, as the shelf's copy stands */
     C.x=c.x0*(1-e);C.y=c.y0+(c.yk-c.y0)*e;C.s=c.s0+(1-c.s0)*e;
     $("#big").style.transform=`scale(${C.s.toFixed(4)}) rotateX(${C.x.toFixed(2)}deg) rotateY(${C.y.toFixed(2)}deg)`;
-    const r=srcFace();if(r){c.S=r.height/c.h0;c.dx=r.left+r.width/2-c.cx-c.ox*c.S;c.dy=r.top+r.height/2-c.cy}
+    const r=srcFace();if(r){c.S=r.height/U/c.h0;c.dx=(r.left+r.width/2-c.cx)/U-c.ox*c.S;c.dy=(r.top+r.height/2-c.cy)/U}
     v.style.transform=`translate(${(c.dx*e).toFixed(2)}px,${(c.dy*e).toFixed(2)}px) scale(${(1+(c.S-1)*e).toFixed(4)})`;
     if(!c.land)v.style.opacity=(1-e*e).toFixed(3);
     if(p>=1){c.done=true;
@@ -1083,7 +1258,7 @@ function buildSpread(b,W,H,D){
     if(!dr){if(e.pointerType==="mouse"){const k=e.target.closest("textarea")?null:pick(e).leaf;L.forEach(l=>l.classList.toggle("peek",l===k&&!l.classList.contains("turning")))}return}
     const dx=e.clientX-dr.x;if(!dr.leaf||(!dr.moved&&Math.abs(dx)<6))return;
     if(!dr.moved){dr.moved=true;clearTimeout(dr.leaf._t);dr.leaf.classList.remove("peek","turning");dr.leaf.classList.add("drag");dr.leaf.style.zIndex=120}
-    dr.p=Math.max(0,Math.min(1,(dr.right?-dx:dx)/(pw*1.5)));
+    dr.p=Math.max(0,Math.min(1,(dr.right?-dx:dx)/(pw*1.5*U)));
     dr.leaf.style.transform=`rotateY(${(dr.right?-180*dr.p:-180+180*dr.p).toFixed(1)}deg)`};
   const end=(e,cancel)=>{const d=dr;dr=null;if(!d||!d.leaf)return;
     if(!d.moved){if(!cancel)d.right?self.next():self.prev();return}
@@ -1280,40 +1455,64 @@ function ripple(t){
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let draft=load("spine.draft2",[]),sel=-1;if(!Array.isArray(draft))draft=[];
-const draftStage=Stage($("#draftStage"),{k:.8,mode:"edit",onDetail:openDetail,onSelect:i=>{sel=i;renderTools()},
+const kDraft=()=>Math.round(Math.max(.72,Math.min(1.25,(Math.max(625,Math.min(VH()-310,760))-380)/340))*50)/50;
+const draftStage=Stage($("#draftStage"),{k:kDraft(),mode:"edit",onDetail:openDetail,onSelect:i=>{sel=i;renderTools()},
   onMove:(a,b,keep)=>{const [x]=draft.splice(a,1);draft.splice(b,0,x);sel=keep?b:-1;renderDraft();if(keep)draftStage.kids[b]?.focus()}});
+let view=load("spine.view","spines")==="covers"?"covers":"spines";
 function renderDraft(animate=false){
   save("spine.draft2",draft);
+  const faces=view==="covers"&&draft.length>0,rail=$("#draftScroll").closest(".rail");
   $("#draftEmpty").hidden=draft.length>0;$("#draftPlinth").hidden=!draft.length;$("#draftFloor").hidden=!draft.length;
-  draftStage.render(draft,sel,animate);renderTools();if(typeof renderPeople==="function"&&!shelves.some(s=>s.mine)){clearTimeout(renderDraft.t);renderDraft.t=setTimeout(renderPeople,300)}
+  rail.hidden=faces;$("#faces").hidden=!faces;
+  if(faces)renderFaces();else draftStage.render(draft,sel,animate);
+  renderTools();syncPicks();if(typeof renderPeople==="function"&&!shelves.some(s=>s.mine)){clearTimeout(renderDraft.t);renderDraft.t=setTimeout(renderPeople,300)}
+}
+/* covers stand in as few rows as hold them all, each row on its own shelf line */
+function renderFaces(){
+  const host=$("#faces");host.textContent="";const n=draft.length;if(!n)return;
+  const W=Math.max(200,host.clientWidth-12),H=Math.max(240,host.clientHeight||0),g=14;let f=null;
+  for(let r=1;r<=6;r++){const h=Math.min(230,(H-8)/r-22),w=h*.66,per=Math.max(1,Math.floor((W+g)/(w+g)));f={r,h,w,per};if(r*per>=n)break}
+  const rows=Math.min(f.r,Math.ceil(n/f.per)),per=Math.ceil(n/rows);
+  for(let i=0;i<n;i+=per){const row=el("div","fshelf");row.style.setProperty("--g",g+"px");
+    draft.slice(i,i+per).forEach(b=>{const L=look(b),c=el("span","cv");c.title=b.t+(b.a?", "+b.a:"");c.style.setProperty("--c",L.bg);c.style.setProperty("--ink",L.ink);c.style.width=f.w.toFixed(1)+"px";c.style.height=f.h.toFixed(1)+"px";paintCover(c,L,Math.round(f.w));row.append(c)});
+    host.append(row)}
 }
 function renderTools(){
-  const t=$("#tools");t.textContent="";
-  if(sel<0||!draft[sel]){
-    return}
-  const k=draft[sel],n=el("input","in line");n.maxLength=140;n.placeholder="One line on why";n.value=k.note||"";n.setAttribute("aria-label","One line on "+k.t);
-  n.oninput=()=>{k.note=n.value.slice(0,140);save("spine.draft2",draft)};n.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();n.blur()}};
-  const b=el("button","btn ghost","Remove");b.type="button";b.onclick=()=>{draft.splice(sel,1);sel=-1;renderDraft()};t.append(n,b);
+  const t=$("#tools");t.textContent="";if(!draft.length)return;
+  const seg=el("div","seg");seg.setAttribute("role","group");seg.setAttribute("aria-label","Show the books as");
+  [["spines","Spines"],["covers","Covers"]].forEach(([v,label])=>{const b=el("button","",label);b.type="button";b.setAttribute("aria-pressed",String(view===v));
+    b.onclick=()=>{if(view===v)return;view=v;save("spine.view",v);sel=-1;renderDraft(true)};seg.append(b)});
+  t.append(seg);
 }
+/* the covers on the left always say what stands on the shelf: a tick is a book that is on it */
+const hasBook=k=>draft.some(x=>norm(x.t)===k);
+function syncPicks(){document.querySelectorAll("#results .res").forEach(b=>{const on=hasBook(b._k);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.lastElementChild.textContent=on?"✓":"+"})}
+let picksUp=false;
+function showPicks(){const out=$("#results");out.textContent="";$("#searchNote").textContent="";picksUp=true;
+  if(draft.length){out.append(el("div","plab","On your shelf"));draft.forEach(b=>out.append(resultRow(b)))}
+  try{formMore()}catch(e){}}
 function addBook(b){
   if(!b.t)return false;
   if(draft.some(x=>norm(x.t)===norm(b.t))){$("#status").textContent="That one is already on your shelf.";return false}
   if(draft.length>=60){$("#status").textContent="A shelf holds up to 60 books.";return false}
-  draft.push({t:String(b.t).slice(0,90),a:String(b.a||"").slice(0,60),y:Number.isFinite(+b.y)&&b.y?+b.y:null,c:isHex(b.c)?b.c:"",ink:isHex(b.ink)?b.ink:"",about:String(b.about||"").slice(0,220),cat:AREAS.includes(b.cat)?b.cat:"",cv:okCv(b.cv),note:""});
-  sel=draft.length-1;$("#status").textContent="";renderDraft();
-  requestAnimationFrame(()=>{const s=$("#draftScroll");s.scrollTo({left:s.scrollWidth,behavior:"smooth"})});
+  const nb={t:String(b.t).slice(0,90),a:String(b.a||"").slice(0,60),y:Number.isFinite(+b.y)&&b.y?+b.y:null,c:isHex(b.c)?b.c:"",ink:isHex(b.ink)?b.ink:"",about:String(b.about||"").slice(0,220),cat:AREAS.includes(b.cat)?b.cat:"",cv:okCv(b.cv),note:""};
+  /* a new book goes beside the others of its area, so a growing shelf stays in groups; it can still be carried anywhere */
+  const c=catOf(nb);let at=draft.length;if(c)for(let i=draft.length-1;i>=0;i--)if(catOf(draft[i])===c){at=i+1;break}
+  draft.splice(at,0,nb);sel=at;$("#status").textContent="";renderDraft();
+  requestAnimationFrame(()=>{const s=$("#draftScroll"),e=draftStage.kids[at];if(e)s.scrollTo({left:e.offsetLeft+e._t/2-s.clientWidth/2+$("#draftPlinth").offsetLeft,behavior:"smooth"})});
   return true;
 }
+/* a result is the book's front cover: click it to stand the book on your shelf, click again to take it off */
 function resultRow(r){
-  const b=el("button","res");b.type="button";const L=look({t:r.t,c:r.c});
-  const sw=el("i");sw.style.background=L.bg;
-  const tx=el("span");tx.style.minWidth="0";tx.append(el("span","rt",r.t),el("span","ra",[r.a,r.y].filter(Boolean).join(" · ")));
-  const tag=el("span","add","Add +");
-  b.append(sw,tx,tag);b.onclick=()=>{if(addBook(r))tag.textContent="Added"};return b;
+  const b=el("button","res");b.type="button";b._k=norm(r.t);b.setAttribute("aria-label",r.t+(r.a?" by "+r.a:""));const L=look({t:r.t,a:r.a,c:r.c,ink:r.ink,cv:r.cv});
+  const cv=el("span","cv");cv.style.setProperty("--c",L.bg);cv.style.setProperty("--ink",L.ink);paintCover(cv,L,Math.max(70,Math.round(($("#results").clientWidth-30)/4)));
+  const on=hasBook(b._k);if(on)b.classList.add("on");b.setAttribute("aria-pressed",String(on));
+  b.append(cv,el("span","rt",r.t),el("span","ra",[r.a,r.y].filter(Boolean).join(" · ")),el("span","add",on?"✓":"+"));
+  b.onclick=()=>{const i=draft.findIndex(x=>norm(x.t)===b._k);if(i>=0){draft.splice(i,1);sel=-1;$("#status").textContent="";renderDraft()}else addBook(r)};return b;
 }
 function searchNote(q){
   const n=$("#searchNote");n.textContent="";if(!q)return;
-  const add=el("button","linkbtn","Add “"+q+"” as typed");add.type="button";add.onclick=()=>{addBook(splitTyped(q));$("#f-q").value="";$("#results").textContent="";n.textContent=""};
+  const add=el("button","linkbtn","Add “"+q+"” as typed");add.type="button";add.onclick=()=>{addBook(splitTyped(q));$("#f-q").value="";showPicks()};
   const a=el("a","","look it up on Kobo ↗");a.href=KOBO+"search?query="+encodeURIComponent(q);a.target="_blank";a.rel="noopener";
   n.append("Not there? ",add,", or ",a,".");
 }
@@ -1340,24 +1539,32 @@ async function shrink(file,max){const bm=await createImageBitmap(file,{imageOrie
   c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));c.getContext("2d").drawImage(bm,0,0,c.width,c.height);bm.close?.();return c}
 const toJpeg=(c,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("blob")),"image/jpeg",q));
 async function readPhoto(file){if(!file||!/^image\//.test(file.type||"image/"))throw new Error("type");return {blob:await toJpeg(await shrink(file,1400),.84),data:(await shrink(file,520)).toDataURL("image/jpeg",.72)}}
-function paintPick(){const src=photo.data||(photo.id?blobUrl(photo.id):"");$("#pick").classList.toggle("has",!!src);$("#pickImg").hidden=!src;if(src)$("#pickImg").src=src;
-  $("#pickLabel").textContent=src?"Change photo":"Add a photo";$("#pickRm").hidden=!src}
-$("#f-photo").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+function paintPick(){const src=photo.data||(photo.id?blobUrl(photo.id):"");$("#pick").classList.toggle("has",!!src);$("#pickImg").hidden=!src;if(src)$("#pickImg").src=src}
+async function takePhoto(f){if(!f)return;
   try{const r=await readPhoto(f);photo.blob=r.blob;photo.data=r.data;photo.touched=true;$("#status").textContent=""}catch(err){$("#status").textContent="That photo couldn't be read. Try a JPEG or PNG."}
-  paintPick()});
+  paintPick()}
+$("#f-photo").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";takePhoto(f)});
+{const pk=$("#pick");let n=0;
+  pk.addEventListener("dragenter",e=>{e.preventDefault();n++;pk.classList.add("over")});pk.addEventListener("dragover",e=>e.preventDefault());
+  pk.addEventListener("dragleave",()=>{if(--n<=0){n=0;pk.classList.remove("over")}});
+  pk.addEventListener("drop",e=>{e.preventDefault();n=0;pk.classList.remove("over");takePhoto(e.dataTransfer?.files?.[0])})}
 $("#pickRm").onclick=()=>{photo.blob=null;photo.data="";if(photo.id){photo.old=photo.id;photo.id=""}photo.touched=true;paintPick()};
-$("#pickImg").addEventListener("error",()=>{$("#pickImg").hidden=true});
+$("#pickImg").addEventListener("error",()=>{$("#pickImg").hidden=true;$("#pick").classList.remove("has")});
 let searching=false;
+const formMore=()=>{const f=$("#form");f.classList.toggle("more",f.scrollHeight-f.scrollTop-f.clientHeight>6)};
+const showResults=()=>{const f=$("#form"),q=$("#f-q").closest(".field");if(f.scrollHeight>f.clientHeight+6)f.scrollTo({top:q.offsetTop-f.offsetTop,behavior:reduce?"auto":"smooth"});formMore()};
+$("#form").addEventListener("scroll",formMore,{passive:true});addEventListener("resize",formMore);
+if(window.MutationObserver)new MutationObserver(formMore).observe($("#form"),{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
 async function runSearch(){
   const q=$("#f-q").value.trim();const out=$("#results");if(!q||searching)return;
-  out.textContent="";
+  out.textContent="";picksUp=false;
   const local=BOOKS.filter(b=>matches(q,b)).map(b=>({t:b.t,a:b.a,c:b.bg,cat:b.cat}));
-  if(!sample&&!finder){local.forEach(r=>out.append(resultRow(r)));searchNote(q);if(!local.length)out.append(el("div","note","Search isn't available in this view. Add the title as typed instead."));return}
+  if(!sample&&!finder){local.forEach(r=>out.append(resultRow(r)));searchNote(q);if(!local.length)out.append(el("div","note","Search isn't available in this view. Add the title as typed instead."));showResults();return}
   searching=true;$("#f-search").disabled=true;out.append(el("div","note","Searching…"));
   try{
-    const data=finder?await finder.find(q):await sample.json("You are a book catalogue lookup. Query: "+JSON.stringify(q)+"\nReply with only a JSON array, no prose, of up to 5 real published books that best match the query, best match first. The query is free text: it may be a title, an author, or both in either order (author first or title first), with or without punctuation, partial, misspelled, or in another language or script than the book. Work out which words are the title and which are the author and find that book; if the query is only an author, list their best-known books; if it is a topic, list well-known books on it. Never put the author's name inside the title field. Keep each title in the language it was published in. Each item is an object: {\"title\": string, \"author\": string, \"year\": number or null, \"color\": \"#rrggbb\" (your best guess at the dominant colour of its best-known cover), \"ink\": \"#rrggbb\" (the title colour on that cover), \"about\": string (one sentence of at most 22 words, in English, in your own words), \"area\": string (exactly one of: "+AREAS.join(" | ")+")}. If nothing real matches, reply [].",{modelTier:"quick"});
+    const data=finder?await finder.find(q):await sample.json("You are a book catalogue lookup. Query: "+JSON.stringify(q)+"\nReply with only a JSON array, no prose, of up to 8 real published books that best match the query, best match first. The query is free text: it may be a title, an author, or both in either order (author first or title first), with or without punctuation, partial, misspelled, or in another language or script than the book. Work out which words are the title and which are the author and find that book; if the query is only an author, list their best-known books; if it is a topic, list well-known books on it. Never put the author's name inside the title field. Keep each title in the language it was published in. Each item is an object: {\"title\": string, \"author\": string, \"year\": number or null, \"color\": \"#rrggbb\" (your best guess at the dominant colour of its best-known cover), \"ink\": \"#rrggbb\" (the title colour on that cover), \"about\": string (one sentence of at most 22 words, in English, in your own words), \"area\": string (exactly one of: "+AREAS.join(" | ")+")}. If nothing real matches, reply [].",{modelTier:"quick"});
     out.textContent="";
-    const rows=(Array.isArray(data)?data:[]).filter(r=>r&&typeof r.title==="string"&&r.title.trim()).slice(0,5)
+    const rows=(Array.isArray(data)?data:[]).filter(r=>r&&typeof r.title==="string"&&r.title.trim()).slice(0,8)
       .map(r=>({t:r.title.trim(),a:typeof r.author==="string"?r.author:"",y:r.year,c:r.color,ink:r.ink,about:typeof r.about==="string"?r.about:"",cat:r.area,cv:okCv(r.cv)}));
     if(!rows.length)out.append(el("div","note","No match found."));
     rows.forEach(r=>out.append(resultRow(r)));
@@ -1366,26 +1573,58 @@ async function runSearch(){
     if(e?.code==="not_granted")sample=null;
     out.append(el("div","note",e?.code==="rate_limited"?"Search is busy. Try again in a moment.":"Search didn't work this time."));
   }
-  searchNote(q);searching=false;$("#f-search").disabled=false;
+  searchNote(q);searching=false;$("#f-search").disabled=false;showResults();
 }
 $("#f-search").onclick=runSearch;
 $("#f-q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runSearch()}});
-$("#f-clear").onclick=()=>{draft=[];sel=-1;renderDraft();$("#status").textContent=""};
-$("#f-name").value=load("spine.name","");$("#f-link").value=load("spine.link","");
+$("#f-q").addEventListener("input",()=>{if(!$("#f-q").value.trim()&&!searching)showPicks()});
+$("#f-name").value=load("spine.name","");$("#f-link").value=load("spine.link","");$("#f-bio").value=load("spine.bio","");$("#f-topics").value=load("spine.topics","");
+/* three short steps: the photo, the books, then who you are */
+const lc=x=>String(x).toLowerCase().trim();
+const tidyAreas=v=>{const out=[],seen=new Set();for(const x of Array.isArray(v)?v:[]){const t=String(x||"").replace(/\s+/g," ").trim().replace(/^#/,"").slice(0,24),k=lc(t);if(t&&!seen.has(k)){seen.add(k);out.push(AREAS.find(a=>lc(a)===k)||t)}}return out.slice(0,24)};
+let step=1,myAreas=(v=>Array.isArray(v)?tidyAreas(v):null)(load("spine.areas",null));
+const STEPS=[["Start with your shelf.","A photo of the real thing, however messy.","Add my books →"],["Bring the ones that made you.","Search a title, pick its cover, and watch your shelf fill up.","About you →"],["Meet the mind behind the books.","A little about you, so the right people say hello.",""]];
+/* the areas a reader shows: the ones they chose, else the ones their books fall into */
+const pickedAreas=()=>myAreas&&myAreas.length?myAreas:[];
+function renderAreas(){const host=$("#f-areas");if(!host)return;host.textContent="";
+  const cur=myAreas&&myAreas.length?myAreas:areasOf(draft),on=new Set(cur),extra=cur.filter(x=>!AREAS.includes(x));
+  const set=()=>{myAreas=[...AREAS.filter(x=>on.has(x)),...extra.filter(x=>on.has(x))];save("spine.areas",myAreas);renderAreas();renderPreview()};
+  [...AREAS,...extra].forEach(a=>{const b=el("button","",a);b.type="button";b.setAttribute("aria-pressed",String(on.has(a)));b.onclick=()=>{if(on.has(a)){if(on.size<2)return;on.delete(a)}else on.add(a);set()};host.append(b)});
+  /* and one of their own: it becomes a chip like the others, and a tap takes it away again */
+  const add=el("button","addc","+ Your own");add.type="button";add.onclick=()=>{const i=el("input","in addin");i.maxLength=24;i.placeholder="Type, then Enter";i.setAttribute("aria-label","Add your own");add.replaceWith(i);i.focus();let over=false;
+    const done=ok=>{if(over)return;over=true;const t=tidyAreas([i.value])[0];if(ok&&t&&!on.has(t)){on.add(t);if(!AREAS.includes(t))extra.push(t)}set();if(ok&&t)$("#f-areas .addc")?.focus()};
+    i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();done(true)}else if(e.key==="Escape"){e.preventDefault();done(false)}};i.onblur=()=>done(true)};
+  host.append(add)}
+function setStep(n){step=Math.max(1,Math.min(3,n));$("#maker").dataset.step=step;
+  $("#h-make").textContent=STEPS[step-1][0];$("#makeSub").textContent=STEPS[step-1][1];if(step<3)$("#f-next").textContent=STEPS[step-1][2];
+  document.querySelectorAll("#steps button").forEach(b=>{const d=+b.dataset.step<step;b.classList.toggle("done",d);b.firstElementChild.textContent=d?"✓":b.dataset.step});
+  document.querySelectorAll("#steps .sarr").forEach((a,i)=>a.classList.toggle("done",i+1<step));
+  document.querySelectorAll("#form .pane").forEach(p=>p.hidden=+p.dataset.pane!==step);
+  document.querySelectorAll("#steps button").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.step===step)));
+  $("#f-back").hidden=step===1;$("#f-next").hidden=step===3;
+  $("#f-save").hidden=step!==3;if(step===2&&(picksUp||!$("#results").childElementCount)&&!$("#f-q").value.trim())showPicks();
+  $("#form").scrollTop=0;if(step===3){renderAreas();renderPreview()}formMore()}
+document.querySelectorAll("#steps button").forEach(b=>b.onclick=()=>setStep(+b.dataset.step));
+$("#f-next").onclick=()=>setStep(step+1);$("#f-back").onclick=()=>setStep(step-1);
+["f-name","f-link","f-bio","f-topics"].forEach(id=>$("#"+id).addEventListener("input",renderPreview));
+setStep(1);
 $("#form").addEventListener("submit",async e=>{
   e.preventDefault();const name=$("#f-name").value.trim(),st=$("#status");
-  if(!name){$("#f-name").focus();st.textContent="Add your name first.";return}
-  if(!draft.length){st.textContent="Add at least one book.";return}
+  if(!draft.length){setStep(2);st.textContent="Add at least one book.";return}
+  if(!name){setStep(3);$("#f-name").focus();st.textContent="Add your name first.";return}
+  /* a bare handle is taken as an X account */
+  {const v=$("#f-link").value.trim(),m=v.match(/^@?([A-Za-z0-9_]{1,20})$/);if(m)$("#f-link").value="x.com/"+m[1]}
   const link=safeUrl($("#f-link").value);
-  if($("#f-link").value.trim()&&!link){$("#f-link").focus();st.textContent="That link doesn't look like a web address.";return}
+  if($("#f-link").value.trim()&&!link){setStep(3);$("#f-link").focus();st.textContent="That link doesn't look like a web address.";return}
   save("spine.name",name);save("spine.link",$("#f-link").value.trim());
+  const bio=$("#f-bio").value.replace(/\s+/g," ").trim().slice(0,120),topics=topicsOf($("#f-topics").value);save("spine.bio",bio);save("spine.topics",$("#f-topics").value.trim());
   $("#f-save").disabled=true;st.textContent="Saving…";let kept="";
   if(photo.blob&&assets&&db&&!myId&&user?.ensure){try{myId=await user.ensure()}catch(e){}}
   if(photo.blob&&assets&&db&&myId){st.textContent="Uploading your photo…";
     try{const r=await assets.upload(photo.blob,{type:"image/jpeg"});if(photo.id)photo.old=photo.id;photo.id=okId(r.id);photo.blob=null}catch(err){kept=" The photo couldn't be uploaded, so it stays in this browser."}}
   else if(photo.blob)kept=" The photo stays in this browser.";
   save("spine.photo",photo.id?"":photo.data);
-  const doc={name,link,photo:photo.id,books:draft.map(b=>({...b})),updatedAt:Date.now()};
+  const doc={name,link,bio,topics,areas:pickedAreas(),photo:photo.id,books:draft.map(b=>({...b})),updatedAt:Date.now()};
   if(db&&!myId&&user?.ensure){try{myId=await user.ensure()}catch(e){}}
   try{if(!db||!myId)throw{code:"local"};await db.collection("shelves").doc(myId).set(doc);st.textContent="Saved."+kept;featured=myId;picked=true;
     if(photo.old&&photo.old!==photo.id){const gone=photo.old;photo.old="";try{assets?.delete(gone).catch(()=>{})}catch(e){}}
@@ -1410,17 +1649,62 @@ const SAMPLES=[
  {id:"s-novelist",name:"The novelist",books:[sb("One Hundred Years of Solitude","Gabriel García Márquez","#e0a526","#1c1c1c","Fiction","Seven generations of one family, in a town where the miraculous is ordinary."),sb("活着","余华","#1c1c1c","#f4f1ea","Fiction","One man outlives nearly everything he loves, across decades of upheaval in China."),mineB("frankl"),sb("The Remains of the Day","Kazuo Ishiguro","#274b7a","#f2f0eb","Fiction","A butler looks back on a life of perfect service, and what it cost him."),sb("Middlemarch","George Eliot","#2f4f46","#e8e1d3","Fiction","A provincial English town, and the gap between what people hope for and what they settle into."),sb("红楼梦","曹雪芹","#b5532d","#f3e9d2","Fiction","The slow fall of a great family, seen through the young people at its heart."),sb("Beloved","Toni Morrison","#7a1f2b","#f4f1ea","Fiction","A mother who escaped slavery is haunted by what she did to stay free."),mineB("xzmb1")]},
  {id:"s-sociologist",name:"The sociologist",books:[mineB("shift"),sb("Bowling Alone","Robert D. Putnam","#c9a227","#1c1c1c","History & Society","How Americans stopped joining things, and what a society loses with its clubs."),mineB("olson"),sb("Invisible Women","Caroline Criado Perez","#f3e04e","#1c1c1c","History & Society","How data that leaves out women shapes medicine, cities and work."),sb("Evicted","Matthew Desmond","#d9d4cc","#1c1c1c","History & Society","Eight families in Milwaukee, and how losing a home keeps people poor."),mineB("stubborn"),sb("The Death and Life of Great American Cities","Jane Jacobs","#5d2b55","#ffffff","History & Society","Why lively streets, mixed uses and short blocks keep a city safe and alive."),mineB("xzmb2")]}
 ].map(x=>({...x,sample:true}));
+/* a sample shelf has no photo of its own, so one is drawn for it: its books face out on a bookcase, in one of three finishes.
+   It shows a visitor what a card looks like once a photo is added. */
+function fakePhoto(s,n){
+  const ph=el("div","cphoto fake fk"+((n%3+3)%3));const bs=s.books.slice(0,8),per=Math.ceil(bs.length/2);
+  for(let r=0;r<2;r++){const row=el("div","fkrow");bs.slice(r*per,r*per+per).forEach(b=>{const L=look(b),i=el("i");i.style.setProperty("--c",L.bg);i.style.setProperty("--ink",L.ink);paintCover(i,L,60);row.append(i)});ph.append(row)}
+  return ph;
+}
 const titles=bs=>new Set(bs.map(b=>norm(b.t)));
-const catOf=b=>b.cat||byKey.get(norm(b.t))?.cat||"";
+const areasFor=s=>Array.isArray(s.areas)&&s.areas.length?s.areas:areasOf(s.books);
 const areasOf=bs=>{const m=new Map();for(const b of bs){const c=catOf(b);if(c)m.set(c,(m.get(c)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])};
+const XICO='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
+const isX=u=>/^https:\/\/(?:www\.)?(?:x|twitter)\.com\//.test(u);
 const linkLabel=u=>{const m=u.match(/^https:\/\/(?:www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,20})\/?$/);return m?"@"+m[1]:u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,"").slice(0,28)};
 /* what "you" means on this page: your saved shelf, else the row you are building */
 const basis=()=>{const me=shelves.find(s=>s.mine);const bs=me?me.books:draft;return bs.length?{set:titles(bs),saved:!!me}:null};
+let circle=[];const showShelf=id=>{const c=[...$("#cards").children].find(x=>x.dataset.id===id);if(c)c.click()};
 let featured=null,picked=false,featSig="",wantShelf=(()=>{try{return decodeURIComponent(((location.hash+"&"+location.search).match(/shelf=([^&#]+)/)||[])[1]||"")}catch(e){return ""}})();
+/* what a reader's card holds; the same card is shown as a preview while you fill in the last step */
+function fillCard(c,s,B){
+  const h=el("div","chead"),l=el("div");l.append(el("div","cname",s.name+(s.mine?" (you)":"")));if(s.sample)l.append(el("span","badge","Sample"));h.append(l);
+  let r=null;if(!s.mine&&B&&s.p>0){r=el("div","ring",s.p+"%");r.style.setProperty("--p",s.p);r.title="Share of your shelf that is also on this one";h.append(r)}
+  const mini=el("div","mini");byArea(s.books).slice(0,22).forEach(b=>{const L=look(b),i=el("i");i.style.cssText=`background:${L.bg};width:${Math.round(L.th/3)}px;height:${Math.round(L.h/5.6)}px`;mini.append(i)});
+  const ar=areasFor(s),kv=el("div","kv"),row=(k,v)=>kv.append(el("span","k",k),v),who=[];
+  if(s.bio)row("About",el("span","cbio",s.bio));
+  if(ar.length)row("Reads",el("span","cmeta",ar.join(" · ")));
+  if(s.topics&&s.topics.length){const t=el("span","ctags");s.topics.forEach(x=>t.append(el("span","",x)));row("Talks about",t)}
+  if(kv.childElementCount)who.push(kv);
+  if(s.link){const x=el("span","cx");if(isX(s.link))x.innerHTML=XICO;x.append(isX(s.link)?linkLabel(s.link):linkLabel(s.link)+" ↗");who.push(x)}
+  const sh=el("div","cmeta");
+  if(s.mine||s.preview)sh.textContent=s.books.length+(s.books.length===1?" book":" books");
+  else if(B&&s.sh.length)sh.append(el("b","",s.sh.length+" in common"),": "+s.sh.slice(0,2).map(b=>b.t).join(", ")+(s.sh.length>2?" and "+(s.sh.length-2)+" more":""));
+  else sh.textContent=B?"Nothing in common yet":s.books.length+(s.books.length===1?" book":" books");
+  let foot=sh;if(s.mine&&!s.preview){foot=el("div","cfoot");const e=el("button","cedit","Edit");e.type="button";e.onclick=ev=>{ev.stopPropagation();editMine()};e.onkeydown=ev=>ev.stopPropagation();foot.append(sh,e)}
+  const src=photoSrc(s);
+  if(!src&&(s.sample||s.host)){const ph=fakePhoto(s,s.host?0:SAMPLES.indexOf(SAMPLES.find(x=>x.id===s.id)));if(r)ph.append(r);c.append(ph,h,...who,foot)}
+  else if(src){const ph=el("div","cphoto"),im=el("img");im.alt="";im.loading="lazy";im.src=src;im.onerror=()=>{if(r)h.append(r);ph.remove();h.after(mini)};ph.append(im);if(r)ph.append(r);c.append(ph,h,...who,foot)}
+  else c.append(h,mini,...who,foot);
+}
+const topicsOf=v=>(Array.isArray(v)?v:String(v||"").split(/[,，、;；\n]+/)).map(x=>String(x).replace(/\s+/g," ").trim().replace(/^#/,"").slice(0,24)).filter(Boolean).slice(0,3);
+/* back into the maker with the saved shelf laid out, at the books */
+function editMine(){const me=shelves.find(s=>s.mine);
+  if(me){draft=me.books.map(b=>({...b}));sel=-1;$("#f-name").value=me.name||"";$("#f-link").value=me.link?(isX(me.link)?linkLabel(me.link):me.link):"";$("#f-bio").value=me.bio||"";$("#f-topics").value=(me.topics||[]).join(", ");
+    myAreas=me.areas&&me.areas.length?me.areas.slice():null;$("#f-q").value="";$("#status").textContent="";renderDraft();showPicks()}
+  setStep(2);go(1)}
+function renderPreview(){
+  const p=$("#preview");if(!p)return;p.textContent="";const c=el("div","card");
+  fillCard(c,{id:"preview",preview:true,name:$("#f-name").value.trim()||"Your name",bio:$("#f-bio").value.replace(/\s+/g," ").trim().slice(0,120),topics:topicsOf($("#f-topics").value),areas:pickedAreas(),link:(v=>{const m=v.match(/^@?([A-Za-z0-9_]{1,20})$/);return safeUrl(m?"x.com/"+m[1]:v)})($("#f-link").value.trim()),books:draft,photo:photo.id,photoData:photo.data},null);
+  p.append(c);
+}
 function renderPeople(){
   const B=basis(),me=shelves.find(s=>s.mine);
-  const list=[...shelves.filter(s=>!s.mine).slice(0,40),STEPH,...SAMPLES].map(s=>{const sh=B?s.books.filter(b=>B.set.has(norm(b.t))):[];return {...s,sh,p:B?Math.round(sh.length/B.set.size*100):-1}})
-    .sort((a,b)=>b.p-a.p||(a.sample?1:0)-(b.sample?1:0)||(b.host?1:0)-(a.host?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
+  const myA=new Set((B?(me?areasFor(me):(pickedAreas().length?pickedAreas():areasOf(draft))):[]).map(lc)),myT=new Set((B?(me?me.topics||[]:topicsOf($("#f-topics").value)):[]).map(lc));
+  const list=[...shelves.filter(s=>!s.mine).slice(0,40),STEPH,...SAMPLES].map(s=>{const sh=B?s.books.filter(b=>B.set.has(norm(b.t))):[],sa=areasFor(s).filter(x=>myA.has(lc(x))),st=(s.topics||[]).filter(x=>myT.has(lc(x)));
+      return {...s,sh,p:B?Math.round(sh.length/B.set.size*100):-1,aff:sa.length*2+st.length*3,why:sh.length?sh.length+" in common":st.length?"also into "+st[0]:sa.length?"also reads "+sa[0]:""}})
+    .sort((a,b)=>b.p-a.p||b.aff-a.aff||(a.sample?1:0)-(b.sample?1:0)||(b.host?1:0)-(a.host?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
+  circle=B?list.filter(s=>s.p>0||s.aff>0).slice(0,4):[];
   if(me)list.unshift({...me,sh:[],p:-1});
   if(wantShelf&&list.some(s=>s.id===wantShelf)){featured=wantShelf;picked=true;wantShelf="";setTimeout(()=>go(2,true),60)}
   if(!picked||!list.some(s=>s.id===featured))featured=(me||list.find(s=>!s.host)||list[0]).id;
@@ -1428,43 +1712,85 @@ function renderPeople(){
   renderFeat(list.find(s=>s.id===featured),B);
   const host=$("#cards");host.textContent="";
   list.forEach(s=>{
-    const c=el("button","card");c.type="button";c.setAttribute("aria-pressed",String(s.id===featured));
-    const h=el("div","chead"),l=el("div");l.append(el("div","cname",s.name+(s.mine?" (you)":"")));if(s.sample)l.append(el("span","badge","Sample"));h.append(l);
-    let r=null;if(!s.mine&&B&&s.p>0){r=el("div","ring",s.p+"%");r.style.setProperty("--p",s.p);r.title="Share of your shelf that is also on this one";h.append(r)}
-    const mini=el("div","mini");s.books.slice(0,22).forEach(b=>{const L=look(b),i=el("i");i.style.cssText=`background:${L.bg};width:${Math.round(L.th/4.2)}px;height:${Math.round(L.h/8)}px`;mini.append(i)});
-    const meta=el("div","cmeta"),ar=areasOf(s.books);meta.append(ar.length?ar.join(" · "):s.books.length+(s.books.length===1?" book":" books"));
-    const sh=el("div","cmeta");
-    if(s.mine)sh.textContent=ar.length?s.books.length+(s.books.length===1?" book":" books"):"";
-    else if(B&&s.sh.length)sh.append(el("b","",s.sh.length+" in common"),": "+s.sh.slice(0,2).map(b=>b.t).join(", ")+(s.sh.length>2?" and "+(s.sh.length-2)+" more":""));
-    else sh.textContent=B?"Nothing in common yet":s.books.length+(s.books.length===1?" book":" books");
-    const src=photoSrc(s);
-    if(src){const ph=el("div","cphoto"),im=el("img");im.alt="";im.loading="lazy";im.src=src;im.onerror=()=>{if(r)h.append(r);ph.remove();h.after(mini)};ph.append(im);if(r)ph.append(r);c.append(ph,h,meta,sh)}
-    else c.append(h,mini,meta,sh);
-    c.onclick=()=>{picked=true;if(featured!==s.id){featured=s.id;Sound.shelve(s.books.length);renderPeople()}go(2)};
+    /* the reader's own card holds a button of its own, so it cannot be one itself */
+    const c=el(s.mine?"div":"button","card");if(s.mine){c.setAttribute("role","button");c.tabIndex=0;c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click()}}}else c.type="button";c.setAttribute("aria-pressed",String(s.id===featured));
+    fillCard(c,s,B);
+    c.dataset.id=s.id;c.onclick=()=>{picked=true;if(featured!==s.id){featured=s.id;Sound.shelve(s.books.length);host.querySelectorAll(".card").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.id===s.id)));renderFeat(s,B);measure()}go(2)};
     host.append(c)});
   measure();
 }
+let shelfSig="";
+const kFeat=()=>Math.round(Math.max(.55,Math.min(.9,(VH()-800)/340))*50)/50;let featK=kFeat();
+addEventListener("resize",()=>{const k=kFeat();if(k!==featK){featK=k;featSig="";renderPeople()}});
+/* notes: one line a reader leaves on another reader's shelf, signed by their own shelf */
+const isRow=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const helloCache=new Map(),helloDraft=new Map();let helloOpen="",helloMsg="";
+const tidyNote=v=>String(v||"").replace(/\s+/g," ").trim().slice(0,200);
+async function loadNotes(id,force){const c=helloCache.get(id);if(!hellos||(c&&!force&&Date.now()-c.at<45000))return;
+  helloCache.set(id,{at:Date.now(),rows:c?c.rows:[],ok:!!(c&&c.ok)});
+  try{const rows=await hellos.list(id);helloCache.set(id,{at:Date.now(),rows,ok:true})}catch(e){if(!c){hellos=null}} /* no table yet: the page goes on without notes */
+  const box=document.querySelector("#feat .fnotes");if(box&&box.dataset.id===id)paintNotes(box)}
+function paintNotes(box){
+  const id=box.dataset.id,s=shelves.find(x=>x.id===id)||(id===STEPH.id?STEPH:null),rows=(helloCache.get(id)||{rows:[]}).rows,me=shelves.find(x=>x.mine&&isRow(x.id));
+  const had=box.querySelector(".fnin"),typing=had&&document.activeElement===had,at=typing?had.selectionStart:0;
+  box.textContent="";if(!hellos||!s)return;
+  const col=el("div"),open=helloOpen===id,show=open?rows:rows.slice(0,2);
+  show.forEach(n=>{const who=shelves.find(x=>x.id===n.from),line=el("div","fnote"),by=el("button","by",who?who.name+(who.mine?" (you)":""):"a reader");by.type="button";
+    if(who&&!who.mine)by.onclick=()=>showShelf(who.id);else by.disabled=true;
+    line.append(el("span","","“"+tidyNote(n.body)+"”"),by);
+    /* a note is a first hello: the writer's X sits beside it, for the longer talk */
+    if(who&&who.link&&isX(who.link)){const x=el("a","nx");x.href=who.link;x.target="_blank";x.rel="noopener";x.innerHTML=XICO;x.append(linkLabel(who.link));x.setAttribute("aria-label",who.name+" on X");line.append(x)}
+    if(me&&(n.from===me.id||id===me.id)){const rm=el("button","rm","×");rm.type="button";rm.setAttribute("aria-label","Remove this note");rm.onclick=async()=>{rm.disabled=true;try{await hellos.remove(n.id)}catch(e){}loadNotes(id,true)};line.append(rm)}
+    col.append(line)});
+  if(rows.length>2){const m=el("button","fnmore",open?"Show fewer":"+"+(rows.length-2)+" more");m.type="button";m.onclick=()=>{helloOpen=open?"":id;paintNotes(box);measure()};col.append(m)}
+  if(!s.mine){const r=el("div","fnrow");
+    if(me){const i=el("input","in fnin");i.maxLength=200;i.placeholder="Leave "+s.name+" a note";i.setAttribute("aria-label","Leave "+s.name+" a note");i.value=helloDraft.get(id)||"";i.oninput=()=>helloDraft.set(id,i.value);
+      const b=el("button","chip","Send");b.type="button";
+      const send=async()=>{const t=tidyNote(i.value);if(!t||b.disabled)return;b.disabled=true;helloMsg="";
+        try{await hellos.add(id,t);helloDraft.delete(id);Sound.shelve&&Sound.shelve(1)}catch(e){helloMsg="That didn't go through. Try again in a while."}
+        await loadNotes(id,true);const bx=document.querySelector("#feat .fnotes");if(bx&&bx.dataset.id===id)paintNotes(bx)};
+      b.onclick=send;i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send()}};r.append(i,b);
+      if(typing)requestAnimationFrame(()=>{i.focus();try{i.setSelectionRange(at,at)}catch(e){}})}
+    else{const b=el("button","chip","Add your shelf to leave a note");b.type="button";b.onclick=()=>{setStep(1);go(1)};r.append(b)}
+    if(helloMsg){r.append(el("span","fnmsg",helloMsg));helloMsg=""}
+    col.append(r)}
+  /* on your own shelf the place is named even while it is empty, so you know where notes will land */
+  if(s.mine&&!rows.length&&(helloCache.get(id)||{}).ok)col.append(el("span","fnmsg","No notes yet. Other readers can leave you one here."));
+  if(!col.childElementCount)return;
+  box.append(el("span","k","Notes"),col);
+}
 function renderFeat(s,B){
   const host=$("#feat");if(!s){host.textContent="";featSig="";return}
-  const sig=s.id+"|"+s.books.map(b=>norm(b.t)+"~"+(s.host?hostNote(b.t):b.note||"")).join(",");
+  const sig=s.id+"|"+(s.mine?1:0)+"|"+circle.map(x=>x.id).join(",")+"|"+(s.bio||"")+"|"+(s.topics||[]).join(",")+"|"+(s.areas||[]).join(",")+"|"+s.books.map(b=>norm(b.t)+"~"+(s.host?hostNote(b.t):b.note||"")).join(",");
   let head=host.querySelector(".fhead");
   if(sig!==featSig){featSig=sig;host.textContent="";head=el("div","fhead");
     const rail=el("div","rail"),sc=el("div","scroller"),pl=el("div","plinth"),stg=el("div","stage"),cap=el("div","caption");
     pl.append(stg);sc.append(pl);rail.append(el("div","floor"),sc);host.append(head,rail,cap);cap.classList.toggle("noted",s.books.some(b=>s.host?hostNote(b.t):b.note));
-    Stage(stg,{k:.64,caption:cap,onDetail:openDetail}).render(s.books.map(b=>({...b,owner:s.id,note:s.host?hostNote(b.t):b.note||""})),-1,true)}
+    const st=Stage(stg,{k:featK,caption:cap,onDetail:openDetail,lean:LEAN*.75});st.render(byArea(s.books).map(b=>({...b,owner:s.id,note:s.host?hostNote(b.t):b.note||""})),-1,true);
+    if(HTURN){host.onpointermove=e=>{if(e.pointerType!=="mouse")return;const r=host.getBoundingClientRect();st.setPar((e.clientX-r.left)/r.width*2-1)};host.onpointerleave=()=>st.setPar(0)}}
+  const tin=head.querySelector(".fnin"),typing=!!tin&&document.activeElement===tin,tat=typing?tin.selectionStart:0;let refocus=null,nbox=null;
   head.textContent="";
   const l=el("div"),nm=el("div","fname",s.name+(s.mine?" (you)":""));if(s.sample)nm.append(el("span","badge","Sample"));l.append(nm);
-  const ar=areasOf(s.books);if(ar.length){const a=el("div","areas");ar.forEach(x=>a.append(el("span","",x)));l.append(a)}
-  const n=s.books.length,meta=el("div","fmeta");meta.append(n+(n===1?" book":" books"));
-  if(!s.mine&&B){if(s.sh.length)meta.append(" · ",el("b","",s.sh.length+" in common with yours"),": "+s.sh.slice(0,4).map(b=>b.t).join(", ")+(s.sh.length>4?" and "+(s.sh.length-4)+" more":""));else meta.append(" · nothing in common with yours yet")}
-  l.append(meta);
+  const ar=areasFor(s),kv=el("div","kv"),row=(k,v)=>kv.append(el("span","k",k),v);
+  if(s.bio)row("About",el("span","fbio",s.bio));
+  if(ar.length){const a=el("span","areas");ar.forEach(x=>a.append(el("span","",x)));row("Reads",a)}
+  if(s.topics&&s.topics.length){const t=el("span","ftags");s.topics.forEach(x=>t.append(el("span","",x)));row("Loves to talk about",t)}
+  if(kv.childElementCount)l.append(kv);
+  if(!s.mine&&B){const meta=el("div","fmeta");if(s.sh.length)meta.append(el("b","",s.sh.length+" in common with yours"),": "+s.sh.slice(0,4).map(b=>b.t).join(", ")+(s.sh.length>4?" and "+(s.sh.length-4)+" more":""));else meta.append("Nothing in common with yours yet");l.append(meta)}
+  /* the few readers nearest to you, a click away, whoever's shelf is standing */
+  {const near=circle.filter(x=>x.id!==s.id).slice(0,3);if(near.length){const c=el("div","circ");c.append(el("span","k","Meet your circle"));
+    near.forEach(o=>{const b=el("button","cchip");b.type="button";b.append(el("b","",o.name),el("span","",o.why));if(o.sample)b.append(el("i","","sample"));b.onclick=()=>showShelf(o.id);c.append(b)});l.append(c)}}
+  if(hellos&&(isRow(s.id)||s.host)){const old=head._notes,box=old&&old.dataset.id===s.id?old:el("div","fnotes");box.dataset.id=s.id;head._notes=box;nbox=box;if(typing&&box===old&&box.contains(tin))refocus=()=>{tin.focus();try{tin.setSelectionRange(tat,tat)}catch(e){}};else paintNotes(box);loadNotes(s.id)}
+  /* a sample shelf is nobody's: say so where the notes would be, so the missing field does not look broken */
+  else if(hellos&&s.sample){const box=el("div","fnotes"),d=el("div");d.append(el("span","fnmsg","This is a sample shelf. Notes open on real readers\u2019 shelves."));box.append(el("span","k","Notes"),d);nbox=box}
   const left=el("div","fleft"),src=photoSrc(s);if(src){const im=el("img","fthumb");im.alt="";im.src=src;im.onerror=()=>im.remove();left.append(im)}left.append(l);
   const act=el("div","facts2");
   if(s.host&&canEdit&&assets&&db){const b=el("button","chip",s.photo?"Change photo":"Add photo");b.type="button";b.onclick=()=>$("#hostFile").click();act.append(b)}
+  if(s.mine){const b=el("button","chip","Edit shelf");b.type="button";b.onclick=editMine;act.append(b)}
   if(s.link){const a=el("a","chip",linkLabel(s.link)+" ↗");a.href=s.link;a.target="_blank";a.rel="noopener";act.append(a)}
-  if(!s.sample&&s.id!=="local"){const b=el("button","chip","Copy link");b.type="button";b.onclick=async()=>{const ok=await copyText(ART+"#shelf="+encodeURIComponent(s.id));b.textContent=ok?"Link copied":"Couldn't copy";setTimeout(()=>b.textContent="Copy link",1800)};act.append(b)}
   if(!s.mine&&B&&s.p>0){const r=el("div","ring",s.p+"%");r.style.setProperty("--p",s.p);r.title="Share of your shelf that is also on this one";act.append(r)}
-  head.append(left,act);
+  const right=el("div","fright"+(nbox?" has":""));right.append(act);if(nbox)right.append(nbox);
+  head.append(left,right);if(refocus)refocus();
 }
 /* the owner's own photo, for the card of the shelf this page opens on */
 {const f=el("input","sr");f.type="file";f.id="hostFile";f.accept="image/*";f.tabIndex=-1;document.body.append(f);
@@ -1472,7 +1798,7 @@ function renderFeat(s,B){
   try{const r=await readPhoto(file),up=await assets.upload(r.blob,{type:"image/jpeg"}),old=okId(notes._photo);
     notes._photo=okId(up.id);await db.doc("notes/steph").set({...notes});STEPH.photo=notes._photo;featSig="";renderPeople();
     if(old&&old!==notes._photo)assets.delete(old).catch(()=>{})}catch(e){}})}
-function clean(v,id){return{id,name:String(v.name||"Someone").slice(0,40),link:safeUrl(v.link),photo:okId(v.photo),photoData:id==="local"?okData(v.photoData):"",updatedAt:+v.updatedAt||0,mine:id===myId,
+function clean(v,id){return{id,name:String(v.name||"Someone").slice(0,40),link:safeUrl(v.link),bio:String(v.bio||"").replace(/\s+/g," ").trim().slice(0,120),topics:topicsOf(v.topics),areas:tidyAreas(v.areas),photo:okId(v.photo),photoData:id==="local"?okData(v.photoData):"",updatedAt:+v.updatedAt||0,mine:id===myId,
   books:(Array.isArray(v.books)?v.books:[]).filter(b=>b&&b.t).slice(0,60).map(b=>({t:String(b.t).slice(0,90),a:String(b.a||"").slice(0,60),c:isHex(b.c)?b.c:"",ink:isHex(b.ink)?b.ink:"",about:String(b.about||"").slice(0,220),cat:AREAS.includes(b.cat)?b.cat:"",cv:okCv(b.cv),note:String(b.note||"").replace(/\s+/g," ").trim().slice(0,140)}))}}
 
 /* ───────── scenes ─────────
@@ -1482,24 +1808,32 @@ function clean(v,id){return{id,name:String(v.name||"Someone").slice(0,40),link:s
 const scenes=[...document.querySelectorAll(".scene")],tops=[0,0,0],hold=[0,0,0];let lastY=0,dir=1,snapT=0,fadeLen=600;
 const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 function measure(){const vh=innerHeight;fadeLen=Math.round(vh*.8);let y=0;
-  scenes.forEach((sc,i)=>{hold[i]=Math.max(0,sc.firstElementChild.offsetHeight-vh);tops[i]=y;y+=hold[i]+fadeLen});
+  scenes.forEach((sc,i)=>{const h=Math.round(sc.firstElementChild.offsetHeight*U-vh);hold[i]=h>10*U?h:0;tops[i]=y;y+=hold[i]+fadeLen});
   $("#main").style.height=(y-fadeLen+vh)+"px"}
-function go(i,instant){measure();scrollTo({top:tops[i],behavior:instant||reduce?"auto":"smooth"})}
+/* a move the page makes by itself is seen through: if a heavy frame stalls the glide, settle() carries on to where it was going
+   instead of falling back to the nearer scene. A wheel, a touch or a key hands the scroll back to the reader. */
+let goI=-1,goEnd=0;
+function go(i,instant){measure();goI=instant||reduce?-1:i;goEnd=performance.now()+4000;scrollTo({top:tops[i],behavior:instant||reduce?"auto":"smooth"});
+  if(goI>=0){clearTimeout(snapT);snapT=setTimeout(settle,400)}}
+["wheel","touchstart","keydown"].forEach(t=>addEventListener(t,()=>{goI=-1},{passive:true}));
 function paintScenes(){
   const y=scrollY,n=scenes.length;let at=0,best=-1;
   scenes.forEach((sc,i)=>{const a=tops[i],b=a+hold[i];
     const inP=i?Math.max(0,Math.min(1,(y-(a-fadeLen))/fadeLen)):1,outP=i<n-1?Math.max(0,Math.min(1,(y-b)/fadeLen)):0;
-    const o=inP<1?sm((inP-.3)/.7):1-sm(outP/.7),dy=reduce?0:inP<1?(1-sm(inP))*26:-sm(outP)*26;
+    /* one hands over to the next: the first lifts away as the second rises into the same place, and the two overlap in the middle of the stretch */
+    const o=inP<1?sm((inP-.24)/.76):1-sm(outP/.76),dy=reduce?0:(inP<1?(1-sm(inP))*40:-sm(outP)*40)*U;
     sc.style.opacity=o>=1?"":o.toFixed(3);sc.style.visibility=o<=.002?"hidden":"";sc.style.pointerEvents=o<.6?"none":"";
     sc.style.transform=dy?`translateY(${dy.toFixed(1)}px)`:"";sc.style.filter=o<1&&o>.002&&!reduce?`blur(${((1-o)*7).toFixed(1)}px)`:"";
-    sc.firstElementChild.style.transform=hold[i]?`translateY(${-Math.max(0,Math.min(hold[i],y-a)).toFixed(1)}px)`:"";
+    sc.firstElementChild.style.transform=hold[i]?`translateY(${(-Math.max(0,Math.min(hold[i],y-a))/U).toFixed(1)}px)`:"";
     if(o>best){best=o;at=i}});
-  document.querySelectorAll("#bar nav button").forEach((b,i)=>b.setAttribute("aria-current",String(i===at)));
+  document.querySelectorAll("#bar nav button").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.go===at)));
 }
 function settle(){
   if(!$("#detail").hidden)return;const y=scrollY;
+  if(goI>=0){const t=tops[goI];if(Math.abs(y-t)>2&&performance.now()<goEnd){scrollTo({top:t,behavior:"smooth"});clearTimeout(snapT);snapT=setTimeout(settle,400);return}goI=-1}
   for(let i=1;i<scenes.length;i++){const a=tops[i]-fadeLen,b=tops[i];
-    if(y>a+2&&y<b-2){const f=(y-a)/fadeLen;scrollTo({top:dir>0?(f>.12?b:a):(f<.88?a:b),behavior:reduce?"auto":"smooth"});return}}
+    /* one notch of a wheel is enough to carry on, however tall the window */
+    if(y>a+2&&y<b-2){const f=(y-a)/fadeLen,t=Math.min(.12,60/fadeLen);scrollTo({top:dir>0?(f>t?b:a):(f<1-t?a:b),behavior:reduce?"auto":"smooth"});return}}
 }
 addEventListener("scroll",()=>{const y=scrollY;if(y!==lastY)dir=y>lastY?1:-1;lastY=y;paintScenes();clearTimeout(snapT);snapT=setTimeout(settle,160)},{passive:true});
 addEventListener("resize",()=>{measure();paintScenes()});
@@ -1512,7 +1846,8 @@ const XWAIT=60000;
 function showX(){const c=$("#xcard");if(!$("#detail").hidden){setTimeout(showX,3000);return}c.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add("in")))}
 {const c=$("#xcard"),done=()=>{c.classList.remove("in");setTimeout(()=>{c.hidden=true},500);save("spine.x2",Date.now())};
  $("#xclose").onclick=done;c.querySelector(".xgo").addEventListener("click",done);
- if(Date.now()-(+load("spine.x2",0)||0)>14*864e5)setTimeout(showX,XWAIT)}
+ /* #xcard in the address shows the card at once, for a look at it */
+ if(location.hash==="#xcard")setTimeout(showX,1200);else if(Date.now()-(+load("spine.x2",0)||0)>14*864e5)setTimeout(showX,XWAIT)}
 paintPick();
 renderDraft(false);
 const localMine=load("spine.mine2",null);if(localMine&&localMine.books)shelves=[{...clean(localMine,"local"),mine:true}];
@@ -1523,12 +1858,15 @@ renderPeople();
   const [d,u,t,s,as]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("tts").catch(()=>null),claude.use("sample").catch(()=>null),claude.use("assets").catch(()=>null)]);
   hookTts(t);user=u;sample=s;assets=as;
   if(claude.standalone)try{finder=await claude.use("search")}catch(e){}
+  try{hellos=await claude.use("hellos")}catch(e){hellos=null}
   if(!d)return;db=d;
   try{myId=u?await u.id():null}catch(e){}
   try{canEdit=u?await u.canEdit():false}catch(e){}
   db.doc("notes/steph").onSnapshot(sn=>{notes=sn.exists?{...sn.data()}:{};const ph=okId(notes._photo);if(ph!==(STEPH.photo||"")){STEPH.photo=ph;featSig=""}renderPeople()},()=>{});
   db.collection("shelves").onSnapshot(snap=>{
     const local=shelves.find(x=>x.id==="local");
+    /* the shared list is read again every minute: nothing is drawn again unless it changed */
+    const sig=JSON.stringify(snap.docs.map(x=>[x.id,x.data()]));if(sig===shelfSig)return;shelfSig=sig;
     shelves=snap.docs.map(x=>clean(x.data()||{},x.id));
     const mine=shelves.find(x=>x.mine);
     if(mine){if(!mine.photo)mine.photoData=okData(load("spine.photo",""));if(!photo.touched){photo.id=mine.photo;photo.data=mine.photo?"":mine.photoData;paintPick()}}

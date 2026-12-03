@@ -20,7 +20,7 @@ There is no build step. The site is static files:
 | `index.html` | The whole page: markup, styles and code |
 | `platform.js` | The adapter between the page and the outside world: Supabase for saved shelves and photos, Open Library for book search and covers |
 | `config.js` | Your settings: Supabase address and publishable key |
-| `supabase/schema.sql` | One table, one photo bucket and the rules for who may write what |
+| `supabase/schema.sql` | The tables for shelves and notes, one photo bucket and the rules for who may write what |
 | `audio/` | The recorded "Listen" tracks for the host's books |
 
 Book search and catalogue covers come from [Open Library](https://openlibrary.org). Saved shelves live in [Supabase](https://supabase.com).
@@ -58,4 +58,4 @@ Issues and pull requests are welcome.
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). Book covers are loaded from Open Library and belong to their publishers. The book introductions on the host's shelf are original summaries with their sources listed on each book.
+The code is under the [MIT licence](LICENSE). Book covers are loaded from Open Library (five from Kobo's image server) and belong to their publishers. No cover files are stored in this repository. The book introductions on the host's shelf are original summaries with their sources listed on each book.

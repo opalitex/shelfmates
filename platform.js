@@ -143,7 +143,22 @@
     }
   };
 
-  const caps = { db: hasDb ? db : null, user: hasDb ? user : null, assets: hasDb ? assets : null, search };
+  /* ── notes: one line a reader leaves on another reader's shelf. The table's own rules decide who may write and remove. ── */
+  /* a note with no shelf_id is on the host's shelf, the one built into the page */
+  const isRowId = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v));
+  const hellos = {
+    async list(shelfId) {
+      const c = await client();
+      const q = c.from("hellos").select("id,author_id,body,created_at");
+      const { data, error } = await (isRowId(shelfId) ? q.eq("shelf_id", shelfId) : q.is("shelf_id", null)).order("created_at", { ascending: false }).limit(30);
+      if (error) throw fail(error);
+      return (data || []).map(r => ({ id: r.id, from: r.author_id, body: String(r.body || ""), at: Date.parse(r.created_at) || 0 }));
+    },
+    async add(shelfId, body) { const c = await client(); await user.ensure(); const { error } = await c.from("hellos").insert({ shelf_id: isRowId(shelfId) ? shelfId : null, body }); if (error) throw fail(error); },
+    async remove(id) { const c = await client(); const { error } = await c.from("hellos").delete().eq("id", id); if (error) throw fail(error); }
+  };
+
+  const caps = { db: hasDb ? db : null, user: hasDb ? user : null, assets: hasDb ? assets : null, hellos: hasDb ? hellos : null, search };
   window.claude = {
     standalone: true,
     /* the page falls back to recorded audio and the browser's own voice when "tts" is refused */
