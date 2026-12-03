@@ -1678,7 +1678,7 @@ function fillCard(c,s,B){
   else sh.textContent=B?"Nothing in common yet":s.books.length+(s.books.length===1?" book":" books");
   let foot=sh;if(s.mine&&!s.preview){foot=el("div","cfoot");const e=el("button","cedit","Edit");e.type="button";e.onclick=ev=>{ev.stopPropagation();editMine()};e.onkeydown=ev=>ev.stopPropagation();foot.append(sh,e)}
   const src=photoSrc(s);
-  if(!src&&s.sample){const ph=fakePhoto(s,SAMPLES.indexOf(SAMPLES.find(x=>x.id===s.id)));if(r)ph.append(r);c.append(ph,h,...who,foot)}
+  if(!src&&(s.sample||s.host)){const ph=fakePhoto(s,s.host?0:SAMPLES.indexOf(SAMPLES.find(x=>x.id===s.id)));if(r)ph.append(r);c.append(ph,h,...who,foot)}
   else if(src){const ph=el("div","cphoto"),im=el("img");im.alt="";im.loading="lazy";im.src=src;im.onerror=()=>{if(r)h.append(r);ph.remove();h.after(mini)};ph.append(im);if(r)ph.append(r);c.append(ph,h,...who,foot)}
   else c.append(h,mini,...who,foot);
 }
@@ -1840,7 +1840,8 @@ const XWAIT=60000;
 function showX(){const c=$("#xcard");if(!$("#detail").hidden){setTimeout(showX,3000);return}c.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add("in")))}
 {const c=$("#xcard"),done=()=>{c.classList.remove("in");setTimeout(()=>{c.hidden=true},500);save("spine.x2",Date.now())};
  $("#xclose").onclick=done;c.querySelector(".xgo").addEventListener("click",done);
- if(Date.now()-(+load("spine.x2",0)||0)>14*864e5)setTimeout(showX,XWAIT)}
+ /* #xcard in the address shows the card at once, for a look at it */
+ if(location.hash==="#xcard")setTimeout(showX,1200);else if(Date.now()-(+load("spine.x2",0)||0)>14*864e5)setTimeout(showX,XWAIT)}
 paintPick();
 renderDraft(false);
 const localMine=load("spine.mine2",null);if(localMine&&localMine.books)shelves=[{...clean(localMine,"local"),mine:true}];
