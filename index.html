@@ -422,6 +422,8 @@ textarea.in{display:block;resize:none;line-height:1.4}
 .card:hover{transform:translateY(-3px);box-shadow:0 18px 30px -22px var(--shadow)}
 .card[aria-pressed="true"]{border-color:var(--fg)}
 .cards .card{cursor:pointer}
+/* no lift under the pointer here: moving a card resamples its covers and they blur for a moment */
+.cards .card:hover{transform:none}
 .chead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;min-height:44px}
 .cname{font-family:var(--serif);font-size:25px;line-height:1.12;overflow-wrap:anywhere}
 .card .badge{display:inline-block;margin-top:6px}
@@ -774,11 +776,14 @@ function paintSpine(node,L){
 /* a front face: the book's own cover image, or a drawn one. A catalogue cover (cv) is drawn first and swapped in only once it has really loaded. */
 function paintCover(node,b,w){
   if(b.img&&!b.cv){node.style.backgroundImage=`url("${b.img}")`;return}
-  if(w)node.style.setProperty("--w",w+"px");node.append(genCover(b));
-  if(b.img){const im=new Image();im.onload=()=>{if(im.naturalWidth>40&&node.isConnected){node.textContent="";node.style.backgroundImage=`url("${b.img}")`;node.style.backgroundSize="cover";node.style.backgroundPosition="center";sharpen(node,b.img)}};im.src=b.img}
+  if(w)node.style.setProperty("--w",w+"px");
+  /* a cover that has loaded once is shown at once the next time, at its best size, so a card drawn again does not flicker */
+  if(b.img&&seenCv.has(b.img)){const hi=b.img.replace(/-L\.jpg$/,".jpg");node.style.backgroundImage=`url("${sharp.get(hi)===true?hi:b.img}")`;node.style.backgroundSize="cover";node.style.backgroundPosition="center";if(sharp.get(hi)!==true)sharpen(node,b.img);return}
+  node.append(genCover(b));
+  if(b.img){const im=new Image();im.onload=()=>{if(im.naturalWidth>40)seenCv.add(b.img);if(im.naturalWidth>40&&node.isConnected){node.textContent="";node.style.backgroundImage=`url("${b.img}")`;node.style.backgroundSize="cover";node.style.backgroundPosition="center";sharpen(node,b.img)}};im.src=b.img}
 }
 /* the catalogue's large size is only about 300 px wide: once it shows, fetch the full-size scan quietly and swap it in */
-const sharp=new Map();
+const sharp=new Map(),seenCv=new Set();
 function sharpen(node,src){
   const hi=/-L\.jpg$/.test(src)?src.replace(/-L\.jpg$/,".jpg"):"";if(!hi)return;
   const use=()=>{if(node.isConnected)node.style.backgroundImage=`url("${hi}")`};
@@ -1714,6 +1719,7 @@ function renderPeople(){
     host.append(c)});
   measure();
 }
+let shelfSig="";
 const kFeat=()=>Math.round(Math.max(.55,Math.min(.9,(VH()-800)/340))*50)/50;let featK=kFeat();
 addEventListener("resize",()=>{const k=kFeat();if(k!==featK){featK=k;featSig="";renderPeople()}});
 /* notes: one line a reader leaves on another reader's shelf, signed by their own shelf */
@@ -1859,6 +1865,8 @@ renderPeople();
   db.doc("notes/steph").onSnapshot(sn=>{notes=sn.exists?{...sn.data()}:{};const ph=okId(notes._photo);if(ph!==(STEPH.photo||"")){STEPH.photo=ph;featSig=""}renderPeople()},()=>{});
   db.collection("shelves").onSnapshot(snap=>{
     const local=shelves.find(x=>x.id==="local");
+    /* the shared list is read again every minute: nothing is drawn again unless it changed */
+    const sig=JSON.stringify(snap.docs.map(x=>[x.id,x.data()]));if(sig===shelfSig)return;shelfSig=sig;
     shelves=snap.docs.map(x=>clean(x.data()||{},x.id));
     const mine=shelves.find(x=>x.mine);
     if(mine){if(!mine.photo)mine.photoData=okData(load("spine.photo",""));if(!photo.touched){photo.id=mine.photo;photo.data=mine.photo?"":mine.photoData;paintPick()}}
