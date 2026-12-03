@@ -1775,6 +1775,8 @@ function renderFeat(s,B){
   {const near=circle.filter(x=>x.id!==s.id).slice(0,3);if(near.length){const c=el("div","circ");c.append(el("span","k","Meet your circle"));
     near.forEach(o=>{const b=el("button","cchip");b.type="button";b.append(el("b","",o.name),el("span","",o.why));if(o.sample)b.append(el("i","","sample"));b.onclick=()=>showShelf(o.id);c.append(b)});l.append(c)}}
   if(hellos&&(isRow(s.id)||s.host)){const old=head._notes,box=old&&old.dataset.id===s.id?old:el("div","fnotes");box.dataset.id=s.id;head._notes=box;nbox=box;if(typing&&box===old&&box.contains(tin))refocus=()=>{tin.focus();try{tin.setSelectionRange(tat,tat)}catch(e){}};else paintNotes(box);loadNotes(s.id)}
+  /* a sample shelf is nobody's: say so where the notes would be, so the missing field does not look broken */
+  else if(hellos&&s.sample){const box=el("div","fnotes"),d=el("div");d.append(el("span","fnmsg","This is a sample shelf. Notes open on real readers\u2019 shelves."));box.append(el("span","k","Notes"),d);nbox=box}
   const left=el("div","fleft"),src=photoSrc(s);if(src){const im=el("img","fthumb");im.alt="";im.src=src;im.onerror=()=>im.remove();left.append(im)}left.append(l);
   const act=el("div","facts2");
   if(s.host&&canEdit&&assets&&db){const b=el("button","chip",s.photo?"Change photo":"Add photo");b.type="button";b.onclick=()=>$("#hostFile").click();act.append(b)}
@@ -1802,7 +1804,12 @@ const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 function measure(){const vh=innerHeight;fadeLen=Math.round(vh*.8);let y=0;
   scenes.forEach((sc,i)=>{const h=Math.round(sc.firstElementChild.offsetHeight*U-vh);hold[i]=h>10*U?h:0;tops[i]=y;y+=hold[i]+fadeLen});
   $("#main").style.height=(y-fadeLen+vh)+"px"}
-function go(i,instant){measure();scrollTo({top:tops[i],behavior:instant||reduce?"auto":"smooth"})}
+/* a move the page makes by itself is seen through: if a heavy frame stalls the glide, settle() carries on to where it was going
+   instead of falling back to the nearer scene. A wheel, a touch or a key hands the scroll back to the reader. */
+let goI=-1,goEnd=0;
+function go(i,instant){measure();goI=instant||reduce?-1:i;goEnd=performance.now()+4000;scrollTo({top:tops[i],behavior:instant||reduce?"auto":"smooth"});
+  if(goI>=0){clearTimeout(snapT);snapT=setTimeout(settle,400)}}
+["wheel","touchstart","keydown"].forEach(t=>addEventListener(t,()=>{goI=-1},{passive:true}));
 function paintScenes(){
   const y=scrollY,n=scenes.length;let at=0,best=-1;
   scenes.forEach((sc,i)=>{const a=tops[i],b=a+hold[i];
@@ -1817,6 +1824,7 @@ function paintScenes(){
 }
 function settle(){
   if(!$("#detail").hidden)return;const y=scrollY;
+  if(goI>=0){const t=tops[goI];if(Math.abs(y-t)>2&&performance.now()<goEnd){scrollTo({top:t,behavior:"smooth"});clearTimeout(snapT);snapT=setTimeout(settle,400);return}goI=-1}
   for(let i=1;i<scenes.length;i++){const a=tops[i]-fadeLen,b=tops[i];
     /* one notch of a wheel is enough to carry on, however tall the window */
     if(y>a+2&&y<b-2){const f=(y-a)/fadeLen,t=Math.min(.12,60/fadeLen);scrollTo({top:dir>0?(f>t?b:a):(f<1-t?a:b),behavior:reduce?"auto":"smooth"});return}}
