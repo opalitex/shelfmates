@@ -1,9 +1,9 @@
 # Free Supabase projects pause after 7 days without database requests.
-# This reads one row once a day, using the public values in config.js, so the shared shelves stay online.
+# This reads one row every third day, using the public values in config.js, so the shared shelves stay online.
 name: Keep Supabase awake
 on:
   schedule:
-    - cron: "17 2 * * *" # every day, 10:17 Kuala Lumpur time
+    - cron: "17 2 */3 * *" # every third day (1st, 4th, 7th...), 10:17 Kuala Lumpur time; never more than 3 days apart
   workflow_dispatch: {}
 permissions:
   contents: read
