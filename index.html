@@ -276,7 +276,7 @@ button{cursor:pointer}
 .maker[data-step="3"] .preview{visibility:visible;opacity:1}.maker[data-step="3"] .bench{visibility:hidden}
 .maker .saverow{grid-column:1/-1;margin-top:0}
 .cbio{font-size:14px;line-height:1.4;color:var(--fg)}.fbio{font-size:15px;margin-top:8px;max-width:64ch}
-.ctags{display:flex;gap:5px;flex-wrap:wrap}.ctags span{font-size:12px;border:1px solid var(--fg);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.ctags{display:flex;gap:5px;flex-wrap:wrap}.ctags span{font-size:12px;line-height:1.45;border:1px solid var(--fg);border-radius:999px;padding:1px 9px;max-width:100%}
 .ftags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--muted)}.ftags span{color:var(--fg);border:1px solid var(--fg);border-radius:999px;padding:1px 9px}
 #form.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
 #form{min-height:0;padding-left:5px;margin-left:-5px;padding-top:4px;margin-top:-4px;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin-right:-10px;padding-right:10px}
@@ -491,7 +491,7 @@ textarea.in{display:block;resize:none;line-height:1.4}
             </div>
             <div class="field"><label for="f-bio">A little about you<em>optional</em></label><textarea class="in" id="f-bio" maxlength="120" rows="2" placeholder="What you can't stop reading about"></textarea></div>
             <div class="field"><span class="lab" id="l-areas">What you read<em>from your books, tap to change</em></span><div class="chips" id="f-areas" role="group" aria-labelledby="l-areas"></div></div>
-            <div class="field"><label for="f-topics">I'd love to talk about<em>optional</em></label><input class="in" id="f-topics" maxlength="90" placeholder="startups, history, cats"></div>
+            <div class="field"><label for="f-topics">I'd love to talk about<em>optional</em></label><input class="in" id="f-topics" maxlength="130" placeholder="startups, history, cats"></div>
           </div>
         </form>
         <div class="side2">
@@ -1687,7 +1687,7 @@ function fillCard(c,s,B){
   else if(src){const ph=el("div","cphoto"),im=el("img");im.alt="";im.loading="lazy";im.src=src;im.onerror=()=>{if(r)h.append(r);ph.remove();h.after(mini)};ph.append(im);if(r)ph.append(r);c.append(ph,h,...who,foot)}
   else c.append(h,mini,...who,foot);
 }
-const topicsOf=v=>(Array.isArray(v)?v:String(v||"").split(/[,，、;；\n]+/)).map(x=>String(x).replace(/\s+/g," ").trim().replace(/^#/,"").slice(0,24)).filter(Boolean).slice(0,3);
+const topicsOf=v=>(Array.isArray(v)?v:String(v||"").split(/[,，、;；\n]+/)).map(x=>String(x).replace(/\s+/g," ").trim().replace(/^#/,"").slice(0,40)).filter(Boolean).slice(0,3);
 /* back into the maker with the saved shelf laid out, at the books */
 function editMine(){const me=shelves.find(s=>s.mine);
   if(me){draft=me.books.map(b=>({...b}));sel=-1;$("#f-name").value=me.name||"";$("#f-link").value=me.link?(isX(me.link)?linkLabel(me.link):me.link):"";$("#f-bio").value=me.bio||"";$("#f-topics").value=(me.topics||[]).join(", ");
