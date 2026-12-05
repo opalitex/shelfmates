@@ -28,7 +28,7 @@ Book search and catalogue covers come from [Open Library](https://openlibrary.or
 ## Run it on your computer
 
 ```bash
-git clone https://github.com/opalitex/shelfmates.git
+git clone https://github.com/stephytung/shelfmates.git
 cd shelfmates
 python3 -m http.server 8000
 ```
